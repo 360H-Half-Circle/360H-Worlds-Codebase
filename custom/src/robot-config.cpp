@@ -16,19 +16,28 @@ controller controller_1 = controller(primary);
 // gearSetting is one of the following: ratio36_1(red), ratio18_1(green), ratio6_1(blue)
 // all chassis motors should be reversed appropriately so that they spin vertical when given a positive voltage input
 // such as driveChassis(12, 12)
-motor left_chassis1 = motor(PORT1, ratio6_1, true);
-motor left_chassis2 = motor(PORT2, ratio6_1, true);
-motor left_chassis3 = motor(PORT3, ratio6_1, false);
+motor left_chassis1 = motor(PORT16, ratio6_1, true);
+motor left_chassis2 = motor(PORT19, ratio6_1, true);
+motor left_chassis3 = motor(PORT20, ratio6_1, false);
 motor_group left_chassis = motor_group(left_chassis1, left_chassis2, left_chassis3);
-motor right_chassis1 = motor(PORT4, ratio6_1, false);
-motor right_chassis2 = motor(PORT5, ratio6_1, false);
-motor right_chassis3 = motor(PORT6, ratio6_1, true);
+motor right_chassis1 = motor(PORT15, ratio6_1, false);
+motor right_chassis2 = motor(PORT14, ratio6_1, false);
+motor right_chassis3 = motor(PORT13, ratio6_1, true);
 motor_group right_chassis = motor_group(right_chassis1, right_chassis2, right_chassis3);
 
-inertial inertial_sensor = inertial(PORT7);
-optical example_optical_sensor = optical(PORT8);
-distance example_distance_sensor = distance(PORT9);
-digital_out example_piston = digital_out(Brain.ThreeWirePort.A);
+motor left_intake = motor(PORT18, ratio6_1, false);
+motor right_intake = motor(PORT11, ratio6_1, false);
+
+inertial inertial_sensor = inertial(PORT12);
+optical color_sort_optical = optical(PORT4);
+optical scoring_optical = optical(PORT8);
+optical matchloader_optical = optical(PORT17);
+
+digital_out wing = digital_out(Brain.ThreeWirePort.A);
+digital_out midgoal = digital_out(Brain.ThreeWirePort.B);
+digital_out hood = digital_out(Brain.ThreeWirePort.C);
+digital_out matchloader = digital_out(Brain.ThreeWirePort.H);
+digital_out intake_lift = digital_out(Brain.ThreeWirePort.G);
 
 // Format is rotation(port, reversed)
 // just set these to random ports if you don't use tracking wheels
@@ -37,22 +46,10 @@ rotation vertical_tracker = rotation(PORT11, true);
 
 // Distance reset sensors
 // Set these to random ports if you are not using distance resets
-distance front_sensor = distance(PORT12);
-distance left_sensor = distance(PORT13);
-distance right_sensor = distance(PORT14);
-distance back_sensor = distance(PORT15);
-
-// game specific devices for high stakes
-motor arm_motor1 = motor(PORT16, ratio18_1, true);
-motor arm_motor2 = motor(PORT17, ratio18_1, false);
-motor_group arm_motor = motor_group(arm_motor1, arm_motor2);
-motor intake_motor = motor(PORT18, ratio18_1, true);
-digital_out claw = digital_out(Brain.ThreeWirePort.B);
-digital_out rush_arm = digital_out(Brain.ThreeWirePort.C);
-optical optical_sensor = optical(PORT19);
-distance intake_distance = distance(PORT20);
-distance clamp_distance = distance(PORT21);
-digital_out mogo_mech = digital_out(Brain.ThreeWirePort.D);
+distance front_sensor = distance(PORT7);
+distance left_sensor = distance(PORT6);
+distance right_sensor = distance(PORT3);
+distance back_sensor = distance(PORT21);
 
 // ============================================================================
 // USER-CONFIGURABLE PARAMETERS (CHANGE BEFORE USING THIS TEMPLATE)
