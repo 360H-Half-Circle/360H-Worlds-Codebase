@@ -1,0 +1,18 @@
+{
+	"project": {
+		"name": "360H-Worlds-Codebase",
+		"slot": 1,
+		"description": "Our Codebase for the 2026 Vex Robotics World Championships",
+		"platform": "V5",
+		"creationDate": "Thu, 26 Mar 2026 02:54:05 GMT",
+		"language": "cpp",
+		"sdkVersion": "V5_20240802_15_00_00",
+		"cpp": {
+			"includePath": []
+		}
+	},
+	"extension": {
+		"version": "0.8.2026020401",
+		"json": 1
+	}
+}
