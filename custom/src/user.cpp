@@ -1,21 +1,43 @@
 #include "vex.h"
 #include "motor-control.h"
 #include "../custom/include/autonomous.h"
+#include "../custom/include/intake.h"
+#include "../custom/include/logger.h"
 #include "../custom/include/robot-config.h"
-
 // Modify autonomous, driver, or pre-auton code below
 
+// Modify autonomous, driver, or pre-auton code below
+int auton_selected = 5;
+int color_selected = 1;
+bool auto_started = false;
+vex::thread* odom = nullptr;
+vex::thread* antijam = nullptr;
+void taskHandler(bool driver){
+  antijam = new vex::thread(antiJamTask);
+  if(!driver && odom == nullptr){
+    odom = new vex::thread(trackNoOdomWheel);
+  } 
+  else if (driver && odom != nullptr) {
+    odom->interrupt();
+    delete odom;
+    odom = nullptr;
+  
+}
+
+}
+
 void runAutonomous() {
+  auto_started = true;
   int auton_selected = 3;
   switch(auton_selected) {
     case 1:
-      exampleAuton();
+      auton();
       break;
     case 2:
-      exampleAuton2();
+      auton();
       break;  
     case 3:
-      redGoalRush();
+      auton();
       break;
     case 4:
       break; 
@@ -42,7 +64,15 @@ int chassis_flag = 0;
 void runDriver() {
   stopChassis(coast);
   heading_correction = false;
+  bool downPressed;
+  bool bPressed;
+  bool upPressed = false;
+  taskHandler(false);
+  Brain.Screen.clearScreen();
+  matchloader.set(false);
+  auto_started = false;
   while (true) {
+    Brain.Screen.clearScreen(black);
     // [-100, 100] for controller stick axis values
     ch1 = controller_1.Axis1.value();
     ch2 = controller_1.Axis2.value();
@@ -62,38 +92,98 @@ void runDriver() {
     button_down_arrow = controller_1.ButtonDown.pressing();
     button_left_arrow = controller_1.ButtonLeft.pressing();
     button_right_arrow = controller_1.ButtonRight.pressing();
-
+    
     // default tank drive or replace it with your preferred driver code here: 
-    driveChassis(ch3 * 0.12, ch2 * 0.12);
+    driveChassis(ch3 * 0.1215, ch2 * 0.1215);
+    //intake
+    if(r1 && !l1){
+      storeIntake();
+      //midDescore.set(false);
+  } else if(l1 && !r1){
+      scoreLongGoal();
+      //midDescore.set(false);
+  } else if(r1 && l1){
+      //midDescore.set(true);
+  } else if(l2){
+      scoreMiddleGoalDriver();
+  } else if(button_down_arrow){
+      outtake();
+  } else{
+      stopIntake();
+      //midDescore.set(false);
+  }
 
-    wait(10, msec); 
+  if(r2){
+      wing.set(false);
+  } else{
+      wing.set(true);
+  }
+
+  if (button_b) {
+    matchloader.set(true);
+  } else {
+    matchloader.set(false);
+  }
+  
+  if(controller_1.ButtonUp.PRESSED){
+      std::vector<vex::motor*> drivetrainMotors = {
+          &left_chassis1, &left_chassis2, &left_chassis3,
+          &right_chassis1, &right_chassis2, &right_chassis3
+      };
+      
+      double temperatureSum = 0.0;
+      double hotspot = 0.0;
+      vex::motor* hotspotMotor = nullptr;
+      
+      for (vex::motor* m : drivetrainMotors) {
+          double currentTemp = m->temperature(vex::temperatureUnits::celsius);
+          temperatureSum += currentTemp;
+          
+          if (hotspot < currentTemp) {
+              hotspot = currentTemp;
+              hotspotMotor = m;
+          }
+      }
+      
+      double averageTemperature = temperatureSum / drivetrainMotors.size();
+      temperatureSum = 0.0;
+      
+      char buf[32];
+      snprintf(buf, sizeof(buf), "L%.0f R%.0f D:%.0f",
+          left_intake.temperature(vex::temperatureUnits::celsius),
+          right_intake.temperature(vex::temperatureUnits::celsius),
+          averageTemperature);
+      
+      controller_1.Screen.clearLine(1);
+      controller_1.Screen.setCursor(1, 1);
+      controller_1.Screen.print(buf);
+  }
+
+  // if(controller_1.ButtonDown.PRESSED){
+  //     downPressed = !downPressed;
+  //     if(downPressed){
+  //         matchloader.set(true);
+  //     } else{
+  //         matchloader.set(false);
+  //     }
+  // }
+
+    wait(15, msec);
   }
 }
 
 void runPreAutonomous() {
-    // Initializing Robot Configuration. DO NOT REMOVE!
-  vexcodeInit();
   
-  // Calibrate inertial sensor
   inertial_sensor.calibrate();
-
-  // Wait for the Inertial Sensor to calibrate
   while (inertial_sensor.isCalibrating()) {
     wait(10, msec);
   }
 
-  double current_heading = inertial_sensor.heading();
-  Brain.Screen.print(current_heading);
-  
-  // odom tracking
+  controller_1.rumble("..--");
+  odom = nullptr;
   resetChassis();
-  if(using_horizontal_tracker && using_vertical_tracker) {
-    thread odom = thread(trackXYOdomWheel);
-  } else if (using_horizontal_tracker) {
-    thread odom = thread(trackXOdomWheel);
-  } else if (using_vertical_tracker) {
-    thread odom = thread(trackYOdomWheel);
-  } else {
-    thread odom = thread(trackNoOdomWheel);
-  }
+  taskHandler(false);
+
+  matchloaderColorDetection.setLight(vex::ledState::on);
+  matchloaderColorDetection.setLightPower(100, pct);
 }

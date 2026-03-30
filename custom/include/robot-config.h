@@ -1,5 +1,5 @@
 using namespace vex;
-
+#include "../../include/pid.h"
 // Format: extern device deviceName;
 
 extern brain Brain;
@@ -15,26 +15,29 @@ extern motor right_chassis2;
 extern motor right_chassis3;
 extern motor_group right_chassis;
 extern inertial inertial_sensor;
-extern optical example_optical_sensor;
-extern distance example_distance_sensor;
-extern digital_out example_piston;
 extern rotation horizontal_tracker;
 extern rotation vertical_tracker;
 extern distance front_sensor;
 extern distance left_sensor;
 extern distance right_sensor;
 extern distance back_sensor;
+extern motor left_intake;
+extern motor right_intake;
+extern optical color_sort_optical;
+extern optical scoring_optical;
+extern optical matchloader_optical;
 
-extern motor arm_motor1;
-extern motor arm_motor2;
-extern motor_group arm_motor;
-extern motor intake_motor;
-extern digital_out claw;
-extern digital_out rush_arm;
-extern optical optical_sensor;
-extern distance intake_distance;
-extern distance clamp_distance;
-extern digital_out mogo_mech;
+extern optical matchloaderColorDetection;
+
+extern digital_out wing;
+extern digital_out middleGoal;
+extern digital_out hood;
+extern digital_out matchloader;
+extern digital_out intake_lift;
+extern PID lateralPID;
+extern PID turnPID;
+extern PID correctPID;
+
 
 // USER-CONFIGURABLE PARAMETERS (CHANGE BEFORE USING THIS TEMPLATE)
 extern double distance_between_wheels;

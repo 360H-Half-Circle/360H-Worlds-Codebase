@@ -6,7 +6,9 @@
 #include "motor-control.h"
 #include "../custom/include/autonomous.h"
 #include "../custom/include/robot-config.h"
-
+#include "../custom/include/logger.h"
+#include "pose.h"
+Logger logger(std::cout, Logger::Level::DEBUG);
 // ============================================================================
 // INTERNAL STATE (DO NOT CHANGE)
 // ============================================================================
@@ -14,8 +16,7 @@ bool is_turning = false;
 double prev_left_output = 0, prev_right_output = 0;
 double x_pos = 0, y_pos = 0;
 double correct_angle = 0;
-// Field config for distance resets, DO NOT CHANGE
-double field_half_size = 70.25;  // Half field size in inches
+double heading_rad = 0;
 
 // ============================================================================
 // CHASSIS CONTROL FUNCTIONS
@@ -51,6 +52,18 @@ void resetChassis() {
   right_chassis.setPosition(0, degrees);
 }
 
+void resetAngle(double angle){
+  inertial_sensor.setRotation(angle, degrees);
+  //inertial_sensor.setRotation(angle, degrees);
+}
+
+void resetOdom(double _x, double _y){
+  x_pos = _x;
+  y_pos = _y;
+  resetChassis();
+  double prev_horizontal_pos_deg = 0, prev_vertical_pos_deg = 0;
+  double delta_local_x_in = 0, delta_local_y_in = 0;
+}
 /*
  * Returns the current rotation of the left chassis motor in degrees.
  */
@@ -85,9 +98,9 @@ double normalizeTarget(double angle) {
  * Returns the current inertial sensor heading in degrees.
  * - normalize: If true, normalizes the heading (not used in this implementation).
  */
-double getInertialHeading() {
+double getInertialHeading(bool normalize) {
   // Get inertial sensor rotation in degrees
-  return inertial_sensor.rotation(degrees);
+  return inertial_sensor.rotation(degrees) * (3600/3558);
 }
 
 // ============================================================================
@@ -167,12 +180,7 @@ void turnToAngle(double turn_angle, double time_limit_msec, bool exit, double ma
   pid.setSmallBigErrorDuration(50, 250);
   pid.setDerivativeTolerance(threshold * 4.5);
 
-  // Draw baseline for visualization
-  double draw_amplifier = 230 / fabs(turn_angle);
   Brain.Screen.clearScreen(black);
-  Brain.Screen.setPenColor(green);
-  Brain.Screen.drawLine(0, fabs(turn_angle) * draw_amplifier, 600, fabs(turn_angle) * draw_amplifier);
-  Brain.Screen.setPenColor(red);
 
   // PID loop for turning
   double start_time = Brain.timer(msec);
@@ -185,14 +193,11 @@ void turnToAngle(double turn_angle, double time_limit_msec, bool exit, double ma
     while (getInertialHeading() < turn_angle && Brain.timer(msec) - start_time <= time_limit_msec) {
       current_heading = getInertialHeading();
       output = pid.update(current_heading); // PID update for heading
-      // Draw heading trace
-      Brain.Screen.drawLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier));
-      index++;
       previous_heading = current_heading;
+      // Minimum Output Check
+      scaleToMin(output, output, min_output);     
       // Clamp output
-      if(output < min_output) output = min_output;
-      if(output > max_output) output = max_output;
-      else if(output < -max_output) output = -max_output;
+      scaleToMax(output, output, max_output);
       driveChassis(output, -output);
       wait(10, msec);
     }
@@ -201,12 +206,10 @@ void turnToAngle(double turn_angle, double time_limit_msec, bool exit, double ma
     while (getInertialHeading() > turn_angle && Brain.timer(msec) - start_time <= time_limit_msec) {
       current_heading = getInertialHeading();
       output = pid.update(current_heading);
-      Brain.Screen.drawLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier));
-      index++;
       previous_heading = current_heading;
-      if(output < min_output) output = min_output;
-      if(output > max_output) output = max_output;
-      else if(output < -max_output) output = -max_output;
+      scaleToMin(output, output, min_output);     
+      // Clamp output
+      scaleToMax(output, output, max_output);
       driveChassis(-output, output);
       wait(10, msec);
     }
@@ -215,8 +218,6 @@ void turnToAngle(double turn_angle, double time_limit_msec, bool exit, double ma
     while (!pid.targetArrived() && Brain.timer(msec) - start_time <= time_limit_msec) {
       current_heading = getInertialHeading();
       output = pid.update(current_heading);
-      Brain.Screen.drawLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier));
-      index++;
       previous_heading = current_heading;
       if(output > max_output) output = max_output;
       else if(output < -max_output) output = -max_output;
@@ -227,10 +228,11 @@ void turnToAngle(double turn_angle, double time_limit_msec, bool exit, double ma
   if(exit) {
     stopChassis(vex::hold);
   }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
   correct_angle = turn_angle;
   is_turning = false;
+  Brain.Screen.clearScreen(red);
 }
-
 /*
  * Drives the robot a specified distance (in inches) using PID control.
  * - distance_in: Target distance to drive (positive or negative).
@@ -267,14 +269,14 @@ void driveTo(double distance_in, double time_limit_msec, bool exit, double max_o
   }
 
   distance_in = distance_in * drive_direction;
-  PID pid_distance = PID(distance_kp, distance_ki, distance_kd);
-  PID pid_heading = PID(heading_correction_kp, heading_correction_ki, heading_correction_kd);
+  PID pid_distance = lateralPID;
+  PID pid_heading = correctPID;
 
   // Configure PID controllers
   pid_distance.setTarget(distance_in);
   pid_distance.setIntegralMax(3);  
   pid_distance.setSmallBigErrorTolerance(threshold, threshold * 3);
-  pid_distance.setSmallBigErrorDuration(50, 250);
+  pid_distance.setSmallBigErrorDuration(50, 50);
   pid_distance.setDerivativeTolerance(5);
 
   pid_heading.setTarget(normalizeTarget(correct_angle));
@@ -288,7 +290,7 @@ void driveTo(double distance_in, double time_limit_msec, bool exit, double max_o
   double start_time = Brain.timer(msec);
   double left_output = 0, right_output = 0, correction_output = 0;
   double current_distance = 0, current_angle = 0;
-
+  Brain.Screen.setPenColor(black);
   // Main PID loop for driving straight
   while (((!pid_distance.targetArrived()) && Brain.timer(msec) - start_time <= time_limit_msec && exit) || (exit == false && current_distance < distance_in && Brain.timer(msec) - start_time <= time_limit_msec)) {
     // Calculate current distance and heading
@@ -331,6 +333,111 @@ void driveTo(double distance_in, double time_limit_msec, bool exit, double max_o
     driveChassis(left_output, right_output);
     wait(10, msec);
   }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
+  Brain.Screen.clearScreen(red);
+  if(exit) {
+    prev_left_output = 0;
+    prev_right_output = 0;
+    stopChassis(vex::hold);
+  }
+  is_turning = false;
+}
+
+void driveToHeading(double distance_in, double targetHeading, double time_limit_msec, bool exit, double max_output) {
+  // Store initial encoder values
+  double start_left = getLeftRotationDegree(), start_right = getRightRotationDegree();
+  stopChassis(vex::brakeType::coast);
+  is_turning = true;
+  double threshold = 0.5;
+  int drive_direction = distance_in > 0 ? 1 : -1;
+  double max_slew_fwd = drive_direction > 0 ? max_slew_accel_fwd : max_slew_decel_rev;
+  double max_slew_rev = drive_direction > 0 ? max_slew_decel_fwd : max_slew_accel_rev;
+  bool min_speed = false;
+  if(!exit) {
+    // Adjust slew rates and min speed for chaining
+    if(!dir_change_start && dir_change_end) {
+      max_slew_fwd = drive_direction > 0 ? 24 : max_slew_decel_rev;
+      max_slew_rev = drive_direction > 0 ? max_slew_decel_fwd : 24;
+    }
+    if(dir_change_start && !dir_change_end) {
+      max_slew_fwd = drive_direction > 0 ? max_slew_accel_fwd : 24;
+      max_slew_rev = drive_direction > 0 ? 24 : max_slew_accel_rev;
+      min_speed = true;
+    }
+    if(!dir_change_start && !dir_change_end) {
+      max_slew_fwd = 24;
+      max_slew_rev = 24;
+      min_speed = true;
+    }
+  }
+
+  distance_in = distance_in * drive_direction;
+  PID pid_distance = lateralPID;
+  PID pid_heading = correctPID;
+
+  // Configure PID controllers
+  pid_distance.setTarget(distance_in);
+  pid_distance.setIntegralMax(3);  
+  pid_distance.setSmallBigErrorTolerance(threshold, threshold * 3);
+  pid_distance.setSmallBigErrorDuration(50, 50);
+  pid_distance.setDerivativeTolerance(5);
+
+  pid_heading.setTarget(normalizeTarget(targetHeading));
+  pid_heading.setIntegralMax(0);  
+  pid_heading.setIntegralRange(1);
+  pid_heading.setSmallBigErrorTolerance(0, 0);
+  pid_heading.setSmallBigErrorDuration(0, 0);
+  pid_heading.setDerivativeTolerance(0);
+  pid_heading.setArrive(false);
+
+  double start_time = Brain.timer(msec);
+  double left_output = 0, right_output = 0, correction_output = 0;
+  double current_distance = 0, current_angle = 0;
+  Brain.Screen.setPenColor(black);
+  // Main PID loop for driving straight
+  while (((!pid_distance.targetArrived()) && Brain.timer(msec) - start_time <= time_limit_msec && exit) || (exit == false && current_distance < distance_in && Brain.timer(msec) - start_time <= time_limit_msec)) {
+    // Calculate current distance and heading
+    current_distance = (fabs(((getLeftRotationDegree() - start_left) / 360.0) * wheel_distance_in) + fabs(((getRightRotationDegree() - start_right) / 360.0) * wheel_distance_in)) / 2;
+    current_angle = getInertialHeading();
+    left_output = pid_distance.update(current_distance) * drive_direction;
+    right_output = left_output;
+    correction_output = pid_heading.update(current_angle);
+
+    // Minimum Output Check
+    if(min_speed) {
+      scaleToMin(left_output, right_output, min_output);
+    }
+    if(!exit) {
+      left_output = 24 * drive_direction;
+      right_output = 24 * drive_direction;
+    }
+
+    left_output += correction_output;
+    right_output -= correction_output;
+
+    // Max Output Check
+    scaleToMax(left_output, right_output, max_output);
+
+    // Max Acceleration/Deceleration Check
+    if(prev_left_output - left_output > max_slew_rev) {
+      left_output = prev_left_output - max_slew_rev;
+    }
+    if(prev_right_output - right_output > max_slew_rev) {
+      right_output = prev_right_output - max_slew_rev;
+    }
+    if(left_output - prev_left_output > max_slew_fwd) {
+      left_output = prev_left_output + max_slew_fwd;
+    }
+    if(right_output - prev_right_output > max_slew_fwd) {
+      right_output = prev_right_output + max_slew_fwd;
+    }
+    prev_left_output = left_output;
+    prev_right_output = right_output;
+    driveChassis(left_output, right_output);
+    wait(10, msec);
+  }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
+  Brain.Screen.clearScreen(red);
   if(exit) {
     prev_left_output = 0;
     prev_right_output = 0;
@@ -399,14 +506,14 @@ void curveCircle(double result_angle_deg, double center_radius, double time_limi
   }
 
   // Initialize PID controllers for arc distance and heading correction
-  PID pid_out = PID(distance_kp, distance_ki, distance_kd);
-  PID pid_turn = PID(heading_correction_kp, heading_correction_ki, heading_correction_kd);
+  PID pid_out = lateralPID;
+  PID pid_turn = turnPID;
 
   pid_out.setTarget(out_arc);
   pid_out.setIntegralMax(0);  
   pid_out.setIntegralRange(5);
   pid_out.setSmallBigErrorTolerance(0.3, 0.9);
-  pid_out.setSmallBigErrorDuration(50, 250);
+  pid_out.setSmallBigErrorDuration(50, 50);
   pid_out.setDerivativeTolerance(threshold * 4.5);
 
   pid_turn.setTarget(0);
@@ -420,7 +527,7 @@ void curveCircle(double result_angle_deg, double center_radius, double time_limi
   double start_time = Brain.timer(msec);
   double left_output = 0, right_output = 0, correction_output = 0;
   double current_right = 0, current_left = 0;
-
+  Brain.Screen.setPenColor(black);
   // Main control loop for each curve/exit configuration
   if (curve_direction == -1 && exit == true) {
     // Left curve, stop at end
@@ -519,6 +626,8 @@ void curveCircle(double result_angle_deg, double center_radius, double time_limi
       wait(10, msec);
     }
   }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
+  Brain.Screen.clearScreen(red);
   // Stop the chassis if required
   if(exit == true) {
     stopChassis(vex::brakeType::hold);
@@ -541,15 +650,15 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
   stopChassis(vex::brakeType::coast); // Stop chassis before starting swing
   is_turning = true;                  // Set turning state
   double threshold = 1;
-  PID pid = PID(turn_kp, turn_ki, turn_kd); // Initialize PID for turning
+  PID pid = turnPID; // Initialize PID for turning
 
   swing_angle = normalizeTarget(swing_angle); // Normalize target angle
   pid.setTarget(swing_angle);                 // Set PID target
   pid.setIntegralMax(0);  
   pid.setIntegralRange(5);
-
+  Brain.Screen.setPenColor(black);
   pid.setSmallBigErrorTolerance(threshold, threshold * 3);
-  pid.setSmallBigErrorDuration(50, 250);
+  pid.setSmallBigErrorDuration(50, 50);
   pid.setDerivativeTolerance(threshold * 4.5);
 
   // Draw the baseline for visualization
@@ -668,7 +777,6 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       wait(10, msec);
     }
   }
-
   // PID loop for exit == true (stop at end)
   while (!pid.targetArrived() && Brain.timer(msec) - start_time <= time_limit_msec && exit == true) {
     current_heading = getInertialHeading();
@@ -706,6 +814,8 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
     }
     wait(10, msec);
   }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
+  Brain.Screen.clearScreen(red);
   if(exit == true) {
     stopChassis(vex::hold); // Stop chassis at end if required
   }
@@ -720,7 +830,7 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
  */
 void correctHeading() {
   double output = 0;
-  PID pid = PID(heading_correction_kp, heading_correction_ki, heading_correction_kd);
+  PID pid = correctPID;
 
   pid.setTarget(correct_angle); // Set PID target to current heading
   pid.setIntegralRange(fabs(correct_angle) / 2.5);
@@ -746,6 +856,7 @@ void correctHeading() {
  * Tracks the robot's position using only drivetrain encoders and inertial sensor.
  * Assumes no external odometry tracking wheels.
  */
+
 void trackNoOdomWheel() {
   resetChassis();
   double prev_heading_rad = 0;
@@ -753,7 +864,7 @@ void trackNoOdomWheel() {
   double delta_local_y_in = 0;
 
   while (true) {
-    double heading_rad = degToRad(getInertialHeading());
+    heading_rad = degToRad(getInertialHeading());
     double left_deg = getLeftRotationDegree();
     double right_deg = getRightRotationDegree();
     double delta_heading_rad = heading_rad - prev_heading_rad; // Change in heading (radians)
@@ -775,11 +886,14 @@ void trackNoOdomWheel() {
 
     x_pos += polar_radius_in * sin(polar_angle_rad);
     y_pos += polar_radius_in * cos(polar_angle_rad);
-
+    
     prev_heading_rad = heading_rad;
     prev_left_deg = left_deg;
     prev_right_deg = right_deg;
+    //logger.info("Position: (%f, %f) Heading: %f\u00B0", 0, 0, getInertialHeading());
+    
 
+    
     wait(10, msec);
   }
 }
@@ -940,7 +1054,7 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
   }
   // Calculate target angle using atan2 and normalize
   double turn_angle = normalizeTarget(radToDeg(atan2(x - x_pos, y - y_pos))) + add;
-  PID pid = PID(turn_kp, turn_ki, turn_kd);
+  PID pid = turnPID;
 
   pid.setTarget(turn_angle); // Set PID target
   pid.setIntegralMax(0);  
@@ -979,7 +1093,8 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
 
     driveChassis(output, -output); // Apply output to chassis
     wait(10, msec);
-  }  
+  }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));  
   stopChassis(vex::hold); // Stop at end
   correct_angle = getInertialHeading(); // Update global heading
   is_turning = false;                   // Reset turning state
@@ -998,7 +1113,7 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
 void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit, double max_output, bool overturn) {
   stopChassis(vex::brakeType::coast); // Stop chassis before moving
   is_turning = true;                  // Set turning state
-  double threshold = 0.5;
+  double threshold = 0.8;
   int add = dir > 0 ? 0 : 180;
   double max_slew_fwd = dir > 0 ? max_slew_accel_fwd : max_slew_decel_rev;
   double max_slew_rev = dir > 0 ? max_slew_decel_fwd : max_slew_accel_rev;
@@ -1021,15 +1136,15 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
     }
   }
 
-  PID pid_distance = PID(distance_kp, distance_ki, distance_kd);
-  PID pid_heading = PID(heading_correction_kp, heading_correction_ki, heading_correction_kd);
+  PID pid_distance = lateralPID;
+  PID pid_heading = correctPID;
 
   // Set PID targets for distance and heading
   pid_distance.setTarget(hypot(x - x_pos, y - y_pos));
   pid_distance.setIntegralMax(0);  
   pid_distance.setIntegralRange(3);
   pid_distance.setSmallBigErrorTolerance(threshold, threshold * 3);
-  pid_distance.setSmallBigErrorDuration(50, 250);
+  pid_distance.setSmallBigErrorDuration(5, 10);
   pid_distance.setDerivativeTolerance(5);
   
   pid_heading.setTarget(normalizeTarget(radToDeg(atan2(x - x_pos, y - y_pos)) + add));
@@ -1040,13 +1155,13 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
   pid_heading.setSmallBigErrorDuration(0, 0);
   pid_heading.setDerivativeTolerance(0);
   pid_heading.setArrive(false);
-
+  Brain.Screen.clearScreen(black);
   // Reset the chassis
   double start_time = Brain.timer(msec);
   double left_output = 0, right_output = 0, correction_output = 0, prev_left_output = 0, prev_right_output = 0;
   double exittolerance = 1;
   bool perpendicular_line = false, prev_perpendicular_line = true;
-
+  Brain.Screen.setPenColor(black);
   double current_angle = 0, overturn_value = 0;
   bool ch = true;
 
@@ -1114,11 +1229,112 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
     driveChassis(left_output, right_output); // Apply output to chassis
     wait(10, msec);
   }
+  Brain.Screen.clearScreen(red);
   if(exit == true) {
     prev_left_output = 0;
     prev_right_output = 0;
     stopChassis(vex::hold); // Stop at end if required
+  } 
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
+  correct_angle = getInertialHeading(); // Update global heading
+  is_turning = false;                   // Reset turning state
+}
+void moveToPointChain(double x, double y, int dir, double exit_dist, double time_limit_msec, double max_output, bool overturn) {
+  stopChassis(vex::brakeType::coast); // Stop chassis before moving
+  is_turning = true;                  // Set turning state
+  double threshold = 0.5;
+  int add = dir > 0 ? 0 : 180;
+  double max_slew_fwd = dir > 0 ? max_slew_accel_fwd : max_slew_decel_rev;
+  double max_slew_rev = dir > 0 ? max_slew_decel_fwd : max_slew_accel_rev;
+  bool min_speed = true;
+
+  PID pid_distance = lateralPID;
+  PID pid_heading = correctPID;
+
+  // Set PID targets for distance and heading
+  pid_distance.setTarget(hypot(x - x_pos, y - y_pos));
+  pid_distance.setIntegralMax(0);  
+  pid_distance.setIntegralRange(3);
+  pid_distance.setSmallBigErrorTolerance(threshold, threshold * 3);
+  pid_distance.setSmallBigErrorDuration(50, 50);
+  pid_distance.setDerivativeTolerance(5);
+  
+  pid_heading.setTarget(normalizeTarget(radToDeg(atan2(x - x_pos, y - y_pos)) + add));
+  pid_heading.setIntegralMax(0);  
+  pid_heading.setIntegralRange(1);
+  
+  pid_heading.setSmallBigErrorTolerance(0, 0);
+  pid_heading.setSmallBigErrorDuration(0, 0);
+  pid_heading.setDerivativeTolerance(0);
+  pid_heading.setArrive(false);
+
+  Brain.Screen.clearScreen(black);
+
+  // Reset the chassis
+  double start_time = Brain.timer(msec);
+  double left_output = 0, right_output = 0, correction_output = 0, prev_left_output = 0, prev_right_output = 0;
+  double exittolerance = 1;
+  bool perpendicular_line = false, prev_perpendicular_line = true;
+
+  double current_angle = 0, overturn_value = 0;
+  bool ch = true;
+
+  // Main PID loop for moving to point
+  while (Brain.timer(msec) - start_time <= time_limit_msec) {
+    // Continuously update targets as robot moves
+    pid_heading.setTarget(normalizeTarget(radToDeg(atan2(x - x_pos, y - y_pos)) + add));
+    pid_distance.setTarget(hypot(x - x_pos, y - y_pos));
+    current_angle = getInertialHeading();
+    // Calculate drive output based on heading and distance
+    left_output = pid_distance.update(0) * cos(degToRad(atan2(x - x_pos, y - y_pos) * 180 / M_PI + add - current_angle)) * dir;
+    right_output = left_output;
+    // Check if robot has crossed the perpendicular line to the target
+    perpendicular_line = ((y_pos - y) * -cos(degToRad(normalizeTarget(current_angle + add))) <= (x_pos - x) * sin(degToRad(normalizeTarget(current_angle + add))) + exittolerance);
+    if(perpendicular_line && !prev_perpendicular_line) {
+      break;
+    }
+    prev_perpendicular_line = perpendicular_line;
+
+    // Only apply heading correction if far from target
+    if(hypot(x - x_pos, y - y_pos) > 8 && ch == true) {
+      correction_output = pid_heading.update(current_angle);
+    } else {
+      correction_output = 0;
+      ch = false;
+    }
+
+    // Minimum Output Check
+    if(min_speed) {
+      scaleToMin(left_output, right_output, min_output);
+    }
+
+    // Overturn logic for sharp turns
+    overturn_value = fabs(left_output) + fabs(correction_output) - max_output;
+    if(overturn_value > 0 && overturn) {
+      if(left_output > 0) {
+        left_output -= overturn_value;
+      }
+      else {
+        left_output += overturn_value;
+      }
+    }
+    right_output = left_output;
+    left_output = left_output + correction_output;
+    right_output = right_output - correction_output;
+    
+    // Max Output Check
+    scaleToMax(left_output, right_output, max_output);
+    if(fabs(hypot(x - x_pos, y - y_pos)) < 2){
+      break;
+    }
+    prev_left_output = left_output;
+    prev_right_output = right_output;
+    driveChassis(left_output, right_output); // Apply output to chassis
+    wait(10, msec);
   }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
+  Brain.Screen.clearScreen(red);
+  stopChassis(vex::coast);
   correct_angle = getInertialHeading(); // Update global heading
   is_turning = false;                   // Reset turning state
 }
@@ -1161,8 +1377,8 @@ void boomerang(double x, double y, int dir, double a, double dlead, double time_
     }
   }
 
-  PID pid_distance = PID(distance_kp, distance_ki, distance_kd);
-  PID pid_heading = PID(heading_correction_kp, heading_correction_ki, heading_correction_kd);
+  PID pid_distance = lateralPID;
+  PID pid_heading = correctPID;
 
   pid_distance.setTarget(0); // Target is dynamically updated
   pid_distance.setIntegralMax(3);  
@@ -1270,10 +1486,43 @@ void boomerang(double x, double y, int dir, double a, double dlead, double time_
     prev_right_output = 0;
     stopChassis(vex::hold); // Stop at end if required
   }
+  logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
   correct_angle = a;      // Update global heading
   is_turning = false;     // Reset turning state
 }
 
+//reset coordinates
+void reset_odom(double new_x, double new_y){
+  x_pos = new_x;
+  y_pos = new_y;
+}
+void reset_odom(double new_x, double new_y, double new_theta){
+  x_pos = new_x;
+  y_pos = new_y;
+  inertial_sensor.setRotation(normalizeTarget(new_theta), deg);
+}
+
+Pose get_odom_pose() {
+  return Pose(x_pos, y_pos, normalizeTarget(getInertialHeading()));
+}
+
+void follow_path(std::vector<Pose> path, bool direction, double max_output, double min_output, double time_limit_msec) {
+  for(int i = 0; i < path.size(); i++) {
+    Pose current_pose = get_odom_pose();
+    Pose target_pose = path[i];
+    double direction = direction ? 1 : -1;
+    
+    
+  }
+}
+
+// ============================================================================
+// TEMPLATE NOTE
+// ============================================================================
+// This file is intended as a template for VEX/V5 robotics teams.
+// All functions and variables use clear, consistent naming conventions.
+// Comments are concise and explain the intent of each section.
+// Teams can adapt PID values, drive base geometry, and logic as needed for their robot.
 // ============================================================================
 // DISTANCE SENSOR POSITION RESET FUNCTIONS
 // ============================================================================
@@ -1292,62 +1541,96 @@ void boomerang(double x, double y, int dir, double a, double dlead, double time_
  * - DO NOT CALL THIS FUNCTION DIRECTLY, use the specific direction functions below instead.
  */
 void resetPositionWithSensor(vex::distance& sensor, double sensor_offset, double sensor_angle_offset, double field_half_size) {
-    double sensorReading = sensor.objectDistance(inches);
+  double sensorReading = sensor.objectDistance(inches);
+
+  // Check for invalid reading (distance sensors return -1 or very large values when no object detected)
+  if (sensorReading < 0 || sensorReading > 200) {
+      logger.fatal("Invalid distance sensor reading: %.2f", sensorReading);
+      return;
+  }
   
-    // Check for invalid reading (distance sensors return -1 or very large values when no object detected)
-    if (sensorReading < 0 || sensorReading > 200) {
-        Brain.Screen.print("Invalid distance sensor reading: %.2f", sensorReading);
-        return;
-    }
-    
-    // Get current pose
-    double current_heading_deg = getInertialHeading();
-    double robot_heading_deg = current_heading_deg + sensor_angle_offset;
-    
-    // Normalize heading to 0-360 range
-    int headingDeg = (int)(robot_heading_deg);
-    headingDeg = (headingDeg + 360) % 360;
-    
-    // Determine which wall we're facing and which axis to reset
-    bool resettingX = false;
-    double wallSign = 1.0;
-    
-    if (315 <= headingDeg || headingDeg <= 45) {
-        // Top wall - reset Y position
-        resettingX = false;
-        wallSign = 1.0;
-    }
-    else if (45 < headingDeg && headingDeg <= 135) {
-        // Right wall - reset X position
-        resettingX = true;
-        wallSign = 1.0;
-    }
-    else if (135 < headingDeg && headingDeg <= 225) {
-        // Bottom wall - reset Y position
-        resettingX = false;
-        wallSign = -1.0;
-    }
-    else {
-        // Left wall - reset X position
-        resettingX = true;
-        wallSign = -1.0;
-    }
-    
-    // Calculate distance from wall to robot center
-    double wallToCenter = sensorReading + sensor_offset;
-    
-    // Calculate actual position
-    double actualPos = wallSign * (field_half_size - wallToCenter);
-    
-    // Update position (only reset the appropriate axis)
-    if (resettingX) {
-        x_pos = actualPos;
+  // Get current pose
+  double current_heading_deg = getInertialHeading();
+  double robot_heading_deg = current_heading_deg + sensor_angle_offset;
+  
+  // Normalize heading to 0-360 range
+  int headingDeg = (int)(robot_heading_deg);
+  headingDeg = (headingDeg + 360) % 360;
+  
+  // Determine which wall we're facing and which axis to reset
+  bool resettingX = false;
+  double wallSign = 1.0;
+  double wallNormalAngle = 0.0; // Angle of the wall normal (0° = top, 90° = right, 180° = bottom, 270° = left)
+  
+  if (315 <= headingDeg || headingDeg <= 45) {
+      // Top wall - reset Y position
+      resettingX = false;
+      wallSign = 1.0;
+      wallNormalAngle = 0.0; // Top wall normal points up (0°)
+  }
+  else if (45 < headingDeg && headingDeg <= 135) {
+      // Right wall - reset X position
+      resettingX = true;
+      wallSign = 1.0;
+      wallNormalAngle = 90.0; // Right wall normal points right (90°)
+  }
+  else if (135 < headingDeg && headingDeg <= 225) {
+      // Bottom wall - reset Y position
+      resettingX = false;
+      wallSign = -1.0;
+      wallNormalAngle = 180.0; // Bottom wall normal points down (180°)
+  }
+  else {
+      // Left wall - reset X position
+      resettingX = true;
+      wallSign = -1.0;
+      wallNormalAngle = 270.0; // Left wall normal points left (270°)
+  }
+  
+  // Calculate the angle between the sensor direction and the wall normal
+  double sensorDirectionAngle = robot_heading_deg;
+  double angleToWall = sensorDirectionAngle - wallNormalAngle;
+  
+  // Normalize angle to -180 to 180 range
+  while (angleToWall > 180.0) angleToWall -= 360.0;
+  while (angleToWall < -180.0) angleToWall += 360.0;
+  
+  // Convert to radians for trigonometric functions
+  // Use absolute value since cos(θ) = cos(-θ) and we want the projection magnitude
+  double angleToWallRad = fabs(angleToWall) * M_PI / 180.0;
+  
+  // Calculate distance from wall to robot center accounting for angle
+  // The sensor reading is the perpendicular distance from sensor to wall
+  // When the robot is at angle θ to the wall:
+  // - The sensor_offset needs to be projected onto the perpendicular direction
+  // - The projection is sensor_offset * cos(θ)
+  // - So: wallToCenter = sensorReading + sensor_offset * cos(θ)
+  // When angle is 0 (perpendicular), cos(0) = 1, so it reduces to: sensorReading + sensor_offset
+  
+  double cosAngle = cos(angleToWallRad);
+  
+  // Avoid division by zero or very small values (when nearly parallel to wall)
+  if (fabs(cosAngle) < 0.01) {
+      Brain.Screen.print("Sensor nearly parallel to wall, angle: %.2f", angleToWall);
+      return;
+  }
+  
+  // Calculate the perpendicular distance from robot center to wall
+  // sensorReading is already perpendicular, sensor_offset needs to be projected
+  double wallToCenter = sensorReading + sensor_offset * cosAngle;
+  
+  // Calculate actual position
+  double actualPos = wallSign * (72 - wallToCenter);
+  
+  // Update position (only reset the appropriate axis)
+  if (resettingX) {
+      x_pos = actualPos;
 
-    } else {
-        y_pos = actualPos;
-
-    }
+  } else {
+      y_pos = actualPos;
+  }
 }
+
 
 /*
  * resetPositionFront
@@ -1358,7 +1641,8 @@ void resetPositionWithSensor(vex::distance& sensor, double sensor_offset, double
  * - field_half_size: Half the field dimension (distance from center to wall, in inches)
  */
 void resetPositionFront() {
-    resetPositionWithSensor(front_sensor, front_sensor_offset, 0.0, field_half_size);
+    resetPositionWithSensor(front_sensor, front_sensor_offset, 0.0, 72);
+    logger.fatal("dist reset x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
 }
 
 /*
@@ -1370,7 +1654,8 @@ void resetPositionFront() {
  * - field_half_size: Half the field dimension (distance from center to wall, in inches)
  */
 void resetPositionBack() {
-    resetPositionWithSensor(back_sensor, back_sensor_offset, 180.0, field_half_size);
+    resetPositionWithSensor(back_sensor, back_sensor_offset, 180.0, 72);
+    logger.fatal("dist reset x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
 }
 
 /*
@@ -1382,7 +1667,8 @@ void resetPositionBack() {
  * - field_half_size: Half the field dimension (distance from center to wall, in inches)
  */
 void resetPositionLeft() {
-    resetPositionWithSensor(left_sensor, left_sensor_offset, 270.0, field_half_size);
+    resetPositionWithSensor(left_sensor, left_sensor_offset, 270.0, 72);
+    logger.fatal("dist reset x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
 }
 
 /*
@@ -1394,7 +1680,8 @@ void resetPositionLeft() {
  * - field_half_size: Half the field dimension (distance from center to wall, in inches)
  */
 void resetPositionRight() {
-    resetPositionWithSensor(right_sensor, right_sensor_offset, 90.0, field_half_size);
+    resetPositionWithSensor(right_sensor, right_sensor_offset, 90.0, 72);
+    logger.fatal("dist reset x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
 }
 
 // ============================================================================
