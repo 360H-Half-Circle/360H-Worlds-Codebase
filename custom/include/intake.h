@@ -8,6 +8,7 @@ extern void scoreLongGoal();
 extern void scoreMiddleGoal();
 extern void scoreMiddleGoalDriver();
 extern void outtake();
+extern void outtake_skills();
 extern void stopIntake();
 extern void storeIntake();
 extern void antiJamTask();

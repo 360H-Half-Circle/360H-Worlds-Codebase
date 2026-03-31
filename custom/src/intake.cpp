@@ -14,6 +14,7 @@ double left_intakeSpeed = 0;
 double right_intakeSpeed = 0;
 bool rejectBall = false;
 bool isRed = false;
+bool skillsOuttake = false;
 
 void manualIntake(double speed, double right_intakeSpd){
     left_intakeSpeed = speed;
@@ -22,6 +23,8 @@ void manualIntake(double speed, double right_intakeSpd){
     right_intake.spin(forward, right_intakeSpd, voltageUnits::volt);
 }
 void stopIntake() {
+    intake_lift.set(false);
+    skillsOuttake = false;
     left_intakeSpeed = 0;
     right_intakeSpeed = 0;
     left_intake.spin(forward, 0, voltageUnits::volt);
@@ -67,6 +70,18 @@ void outtake(){
     middleGoal.set(true);
     // hood.set(true);
 }
+
+void outtake_skills(){
+    intake_lift.set(true);
+    skillsOuttake = true;
+    left_intakeSpeed = -4;
+    right_intakeSpeed = -4;
+    left_intake.spin(forward, -4, voltageUnits::volt);
+    right_intake.spin(forward, -4, voltageUnits::volt);
+    middleGoal.set(true);
+    // hood.set(true);
+}
+
 void storeIntake(){
     left_intakeSpeed = 12;
     right_intakeSpeed = 12;
@@ -76,16 +91,25 @@ void storeIntake(){
     hood.set(true);
 }
 void antiJamTask(){
+    vex::wait(50, msec);
     
+    if (skillsOuttake) {
         if((left_intakeSpeed != 0 && fabs(left_intake.velocity(vex::velocityUnits::rpm)) < 5 && left_intake.torque(vex::torqueUnits::Nm) > 0.02) && (right_intakeSpeed != 0 && fabs(left_intake.velocity(vex::velocityUnits::rpm)) < 5 && right_intake.torque(vex::torqueUnits::Nm) > 0.02)){
-            left_intake.spin(forward, -left_intakeSpeed, voltageUnits::volt);
-            right_intake.spin(forward, -right_intakeSpeed, voltageUnits::volt);
+            left_intake.spin(forward, -4, voltageUnits::volt);
+            right_intake.spin(forward, -4, voltageUnits::volt);
             vex::wait(100, msec);
-            left_intake.spin(forward, left_intakeSpeed, voltageUnits::volt);
-            left_intake.spin(forward, right_intakeSpeed, voltageUnits::volt);
-        } 
-        
-        vex::wait(50, msec);
+            left_intake.spin(forward, -3, voltageUnits::volt);
+            left_intake.spin(forward, -3, voltageUnits::volt);
+        }
+        return;
+    }
 
+    if((left_intakeSpeed != 0 && fabs(left_intake.velocity(vex::velocityUnits::rpm)) < 5 && left_intake.torque(vex::torqueUnits::Nm) > 0.02) && (right_intakeSpeed != 0 && fabs(left_intake.velocity(vex::velocityUnits::rpm)) < 5 && right_intake.torque(vex::torqueUnits::Nm) > 0.02)){
+        left_intake.spin(forward, -left_intakeSpeed, voltageUnits::volt);
+        right_intake.spin(forward, -right_intakeSpeed, voltageUnits::volt);
+        vex::wait(100, msec);
+        left_intake.spin(forward, left_intakeSpeed, voltageUnits::volt);
+        left_intake.spin(forward, right_intakeSpeed, voltageUnits::volt);
+    } 
        
 }

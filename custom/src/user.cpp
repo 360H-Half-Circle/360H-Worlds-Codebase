@@ -6,6 +6,8 @@
 #include "../custom/include/robot-config.h"
 // Modify autonomous, driver, or pre-auton code below
 
+#define SKILLS false
+
 // Modify autonomous, driver, or pre-auton code below
 int auton_selected = 5;
 int color_selected = 1;
@@ -107,7 +109,11 @@ void runDriver() {
   } else if(l2){
       scoreMiddleGoalDriver();
   } else if(button_down_arrow){
-      outtake();
+      if(SKILLS){
+          outtake_skills();
+      } else{
+          outtake();
+      }
   } else{
       stopIntake();
       //midDescore.set(false);
