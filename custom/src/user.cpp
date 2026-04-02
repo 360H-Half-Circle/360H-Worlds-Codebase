@@ -14,8 +14,10 @@ int color_selected = 1;
 bool auto_started = false;
 vex::thread* odom = nullptr;
 vex::thread* antijam = nullptr;
+vex::thread* colorsort = nullptr;
 void taskHandler(bool driver){
   antijam = new vex::thread(antiJamTask);
+  colorsort = new vex::thread(colorSortTask);
   if(!driver && odom == nullptr){
     odom = new vex::thread(trackNoOdomWheel);
   } 
@@ -73,6 +75,13 @@ void runDriver() {
   Brain.Screen.clearScreen();
   matchloader.set(false);
   auto_started = false;
+  color_sort.set(false);
+
+  color_sort_optical.init(color_sort_optical.index());
+  color_sort_optical.setLight(vex::ledState::on);
+  color_sort_optical.setLightPower(100, pct);
+  color_sort_optical.integrationTime(5);
+
   while (true) {
     Brain.Screen.clearScreen(black);
     // [-100, 100] for controller stick axis values
@@ -189,7 +198,7 @@ void runPreAutonomous() {
   odom = nullptr;
   resetChassis();
   taskHandler(false);
-
+  
   matchloaderColorDetection.setLight(vex::ledState::on);
   matchloaderColorDetection.setLightPower(100, pct);
 }

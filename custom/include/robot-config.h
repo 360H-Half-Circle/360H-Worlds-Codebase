@@ -34,6 +34,7 @@ extern digital_out middleGoal;
 extern digital_out hood;
 extern digital_out matchloader;
 extern digital_out intake_lift;
+extern digital_out color_sort;
 extern PID lateralPID;
 extern PID turnPID;
 extern PID correctPID;

@@ -9,6 +9,10 @@
 #include "motor-control.h"
 #include "../custom/include/robot-config.h"
 
+#define BLUE 1
+#define RED 2
+
+int selected_color = BLUE;
 
 double left_intakeSpeed = 0;
 double right_intakeSpeed = 0;
@@ -36,7 +40,7 @@ void scoreLongGoal(){
     right_intakeSpeed = 12;
     left_intake.spin(forward, 12, voltageUnits::volt);
     right_intake.spin(forward, 12, voltageUnits::volt);
-    middleGoal.set(true);
+    middleGoal.set(false);
     hood.set(false);
 }
 
@@ -45,7 +49,7 @@ void scoreMiddleGoal(){
     right_intakeSpeed = 12;
     left_intake.spin(forward, 12, voltageUnits::volt);
     right_intake.spin(forward, 12, voltageUnits::volt);
-    middleGoal.set(false);
+    middleGoal.set(true);
     hood.set(false);
 }
 
@@ -54,7 +58,7 @@ void scoreMiddleGoalDriver(){
     right_intakeSpeed = 12;
     left_intake.spin(forward, 12, voltageUnits::volt);
     right_intake.spin(forward, 12, voltageUnits::volt);
-    middleGoal.set(false);
+    middleGoal.set(true);
     hood.set(false);
 }
 
@@ -67,7 +71,7 @@ void outtake(){
     right_intakeSpeed = -12;
     left_intake.spin(forward, -12, voltageUnits::volt);
     right_intake.spin(forward, -12, voltageUnits::volt);
-    middleGoal.set(true);
+    middleGoal.set(false);
     // hood.set(true);
 }
 
@@ -78,7 +82,7 @@ void outtake_skills(){
     right_intakeSpeed = -4;
     left_intake.spin(forward, -4, voltageUnits::volt);
     right_intake.spin(forward, -4, voltageUnits::volt);
-    middleGoal.set(true);
+    middleGoal.set(false);
     // hood.set(true);
 }
 
@@ -87,12 +91,45 @@ void storeIntake(){
     right_intakeSpeed = 12;
     left_intake.spin(forward, 12, voltageUnits::volt);
     right_intake.spin(forward, 12, voltageUnits::volt);
-    middleGoal.set(true);
+    middleGoal.set(false);
     hood.set(true);
 }
+
+float sort_time = 0;
+
+void colorSortTask() {
+    while (true)
+    {
+        vex::wait(5, msec);
+
+        bool sort = false;
+        int opticalMeasure = color_sort_optical.hue();
+
+        if (selected_color == RED) {
+            sort = selected_color == RED && ((opticalMeasure > 170) && (opticalMeasure < 245)) && color_sort_optical.isNearObject();
+        }
+        if (selected_color == BLUE) {
+            sort = selected_color == BLUE && ((opticalMeasure > 355 && opticalMeasure < 360) || (opticalMeasure < 25)) && color_sort_optical.isNearObject();
+        }
+
+        if (left_intakeSpeed < 0 || right_intakeSpeed < 0) sort = false;
+
+        if (sort) {
+            std::cout << "Sorting color: " << (selected_color == RED ? "Red" : "Blue") << " with hue: " << opticalMeasure << std::endl;
+            color_sort.set(true);         
+            vex::wait(250, msec);
+            color_sort.set(false);
+        } 
+        // else if (color_sort_optical.isNearObject() && (vex::timer::system() - sort_time) > 300) {
+        //     color_sort.set(false);
+        //     std::cout << "Not sorting color: " << (selected_color == RED ? "Red" : "Blue") << " with hue: " << opticalMeasure << std::endl;
+        // }
+    }
+}
+
 void antiJamTask(){
     vex::wait(50, msec);
-    
+
     if (skillsOuttake) {
         if((left_intakeSpeed != 0 && fabs(left_intake.velocity(vex::velocityUnits::rpm)) < 5 && left_intake.torque(vex::torqueUnits::Nm) > 0.02) && (right_intakeSpeed != 0 && fabs(left_intake.velocity(vex::velocityUnits::rpm)) < 5 && right_intake.torque(vex::torqueUnits::Nm) > 0.02)){
             left_intake.spin(forward, -4, voltageUnits::volt);

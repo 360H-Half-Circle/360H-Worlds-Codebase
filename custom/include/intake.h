@@ -12,6 +12,7 @@ extern void outtake_skills();
 extern void stopIntake();
 extern void storeIntake();
 extern void antiJamTask();
+extern void colorSortTask();
 extern void manualIntake(double speed, double hoodSpd);
 extern bool isRed;
 extern bool rejectBall;
