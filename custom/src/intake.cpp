@@ -19,6 +19,7 @@ double right_intakeSpeed = 0;
 bool rejectBall = false;
 bool isRed = false;
 bool skillsOuttake = false;
+bool colorSortEnabled = true;
 
 void manualIntake(double speed, double right_intakeSpd){
     left_intakeSpeed = speed;
@@ -97,33 +98,55 @@ void storeIntake(){
 
 float sort_time = 0;
 
+int getSeenBlockColor() {
+    int hue = color_sort_optical.hue();
+    if (hue > 170 && hue < 245) {
+        return BLUE;
+    } else if ((hue > 355 && hue < 360) || (hue < 25)) {
+        return RED;
+    } else {
+        return -1; // No valid color detected
+    }
+}
+
+float lastRedTime = 0;
+float lastBlueTime = 0;
+
 void colorSortTask() {
     while (true)
     {
         vex::wait(5, msec);
 
+        if (!colorSortEnabled) {
+            color_sort.set(false);
+            continue;
+        }
+
         bool sort = false;
         int opticalMeasure = color_sort_optical.hue();
 
-        if (selected_color == RED) {
-            sort = selected_color == RED && ((opticalMeasure > 170) && (opticalMeasure < 245)) && color_sort_optical.isNearObject();
+        if (getSeenBlockColor() == RED && color_sort_optical.isNearObject()) {
+            lastRedTime = vex::timer::system();
+        } else if (getSeenBlockColor() == BLUE && color_sort_optical.isNearObject()) {
+            lastBlueTime = vex::timer::system();
         }
+
+        float timeSinceLastBlue = vex::timer::system() - lastBlueTime;
+        float timeSinceLastRed = vex::timer::system() - lastRedTime;
+
         if (selected_color == BLUE) {
-            sort = selected_color == BLUE && ((opticalMeasure > 355 && opticalMeasure < 360) || (opticalMeasure < 25)) && color_sort_optical.isNearObject();
+            sort = getSeenBlockColor() == RED && color_sort_optical.isNearObject();
+            if (left_intakeSpeed < 0 || right_intakeSpeed < 0) sort = false;
+
+            if (sort) {
+                if (timeSinceLastBlue > 0.2) color_sort.set(true);
+            } else if (getSeenBlockColor() == BLUE && color_sort_optical.isNearObject()) {
+                if (color_sort.value()) {
+                    vex::wait(75, msec);
+                }
+                color_sort.set(false);
+            }
         }
-
-        if (left_intakeSpeed < 0 || right_intakeSpeed < 0) sort = false;
-
-        if (sort) {
-            std::cout << "Sorting color: " << (selected_color == RED ? "Red" : "Blue") << " with hue: " << opticalMeasure << std::endl;
-            color_sort.set(true);         
-            vex::wait(250, msec);
-            color_sort.set(false);
-        } 
-        // else if (color_sort_optical.isNearObject() && (vex::timer::system() - sort_time) > 300) {
-        //     color_sort.set(false);
-        //     std::cout << "Not sorting color: " << (selected_color == RED ? "Red" : "Blue") << " with hue: " << opticalMeasure << std::endl;
-        // }
     }
 }
 

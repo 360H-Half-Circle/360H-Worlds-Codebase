@@ -16,3 +16,5 @@ extern void colorSortTask();
 extern void manualIntake(double speed, double hoodSpd);
 extern bool isRed;
 extern bool rejectBall;
+extern bool colorSortEnabled;
+extern int selected_color;

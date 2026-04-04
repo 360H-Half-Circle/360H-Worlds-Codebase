@@ -7,6 +7,8 @@
 // Modify autonomous, driver, or pre-auton code below
 
 #define SKILLS false
+#define BLUE 1
+#define RED 2
 
 // Modify autonomous, driver, or pre-auton code below
 int auton_selected = 5;
@@ -139,6 +141,10 @@ void runDriver() {
   } else {
     matchloader.set(false);
   }
+
+  if (controller_1.ButtonX.PRESSED) {
+    colorSortEnabled = !colorSortEnabled;
+  }
   
   if(controller_1.ButtonUp.PRESSED){
       std::vector<vex::motor*> drivetrainMotors = {
@@ -163,11 +169,15 @@ void runDriver() {
       double averageTemperature = temperatureSum / drivetrainMotors.size();
       temperatureSum = 0.0;
       
+      std::string color = color_selected == BLUE ? "B" : "R";
+      std::string enabled = colorSortEnabled ? "Y" : "N";
+
       char buf[32];
-      snprintf(buf, sizeof(buf), "L%.0f R%.0f D:%.0f",
+      snprintf(buf, sizeof(buf), "L%.0f R%.0f D:%.0f C:%s S:%s",
           left_intake.temperature(vex::temperatureUnits::celsius),
           right_intake.temperature(vex::temperatureUnits::celsius),
-          averageTemperature);
+          averageTemperature,
+          color.c_str(), enabled.c_str());
       
       controller_1.Screen.clearLine(1);
       controller_1.Screen.setCursor(1, 1);
