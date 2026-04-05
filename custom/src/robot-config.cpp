@@ -39,7 +39,8 @@ digital_out middleGoal = digital_out(Brain.ThreeWirePort.B);
 digital_out hood = digital_out(Brain.ThreeWirePort.C);
 digital_out matchloader = digital_out(Brain.ThreeWirePort.H);
 digital_out intake_lift = digital_out(Brain.ThreeWirePort.G);
-digital_out color_sort = digital_out(Brain.ThreeWirePort.E);
+digital_out color_sort = digital_out(Brain.ThreeWirePort.F);
+digital_out midDescore = digital_out(Brain.ThreeWirePort.E);
 
 rotation vertical_tracker(PORT21);
 rotation horizontal_tracker(PORT21);

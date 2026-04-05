@@ -67,6 +67,30 @@ bool button_a, button_b, button_x, button_y;
 bool button_up_arrow, button_down_arrow, button_left_arrow, button_right_arrow;
 int chassis_flag = 0;
 
+float curveGain = 1.019;
+float deadband = 3;
+float minOutput = 10;
+
+int sgn(float x) {
+    if (x > 0) return 1;
+    if (x < 0) return -1;
+    return 0;
+}
+
+float curve(float input) {
+    // return 0 if input is within deadzone
+    if (fabs(input) <= deadband) return 0;
+    // g is the output of g(x) as defined in the Desmos graph
+    const float g = fabs(input) - deadband;
+    // g127 is the output of g(127) as defined in the Desmos graph
+    const float g127 = 127 - deadband;
+    // i is the output of i(x) as defined in the Desmos graph
+    const float i = pow(curveGain, g - 127) * g * sgn(input);
+    // i127 is the output of i(127) as defined in the Desmos graph
+    const float i127 = pow(curveGain, g127 - 127) * g127;
+    return (127.0 - minOutput) / (127) * i * 127 / i127 + minOutput * sgn(input);
+}
+
 void runDriver() {
   stopChassis(coast);
   heading_correction = false;
@@ -106,17 +130,18 @@ void runDriver() {
     button_left_arrow = controller_1.ButtonLeft.pressing();
     button_right_arrow = controller_1.ButtonRight.pressing();
     
+    ch2 = curve(ch2);
+    ch3 = curve(ch3);
+
     // default tank drive or replace it with your preferred driver code here: 
-    driveChassis(ch3 * 0.1215, ch2 * 0.1215);
+    driveChassis(ch3 * (12/127.0), ch2 * (12/127.0));
     //intake
-    if(r1 && !l1){
+    if(r1){
       storeIntake();
       //midDescore.set(false);
-  } else if(l1 && !r1){
+  } else if(l1){
       scoreLongGoal();
       //midDescore.set(false);
-  } else if(r1 && l1){
-      //midDescore.set(true);
   } else if(l2){
       scoreMiddleGoalDriver();
   } else if(button_down_arrow){
@@ -134,6 +159,12 @@ void runDriver() {
       wing.set(false);
   } else{
       wing.set(true);
+  }
+
+  if (button_y) {
+    midDescore.set(true);
+  } else {
+    midDescore.set(false);
   }
 
   if (button_b) {

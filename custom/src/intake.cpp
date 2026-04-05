@@ -19,7 +19,7 @@ double right_intakeSpeed = 0;
 bool rejectBall = false;
 bool isRed = false;
 bool skillsOuttake = false;
-bool colorSortEnabled = true;
+bool colorSortEnabled = false;
 
 void manualIntake(double speed, double right_intakeSpd){
     left_intakeSpeed = speed;
@@ -34,6 +34,7 @@ void stopIntake() {
     right_intakeSpeed = 0;
     left_intake.spin(forward, 0, voltageUnits::volt);
     right_intake.spin(forward, 0, voltageUnits::volt);
+    hood.set(true);
 }
 
 void scoreLongGoal(){
