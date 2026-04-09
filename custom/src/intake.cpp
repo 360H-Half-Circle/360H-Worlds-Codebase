@@ -12,14 +12,14 @@
 #define BLUE 1
 #define RED 2
 
-int selected_color = RED;
+int selected_color = BLUE;
 
 double left_intakeSpeed = 0;
 double right_intakeSpeed = 0;
 bool rejectBall = false;
 bool isRed = false;
 bool skillsOuttake = false;
-bool colorSortEnabled = false;
+bool colorSortEnabled = true;
 
 void manualIntake(double speed, double right_intakeSpd){
     left_intakeSpeed = speed;

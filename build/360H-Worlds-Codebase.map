@@ -4874,7 +4874,10 @@ Linker script and memory map
  .data.selected_color
                 0x0000000003809a60        0x4 build/custom/src/intake.o
                 0x0000000003809a60                selected_color
- *fill*         0x0000000003809a64        0x4 
+ .data.colorSortEnabled
+                0x0000000003809a64        0x1 build/custom/src/intake.o
+                0x0000000003809a64                colorSortEnabled
+ *fill*         0x0000000003809a65        0x3 
  .data.distance_between_wheels
                 0x0000000003809a68        0x8 build/custom/src/robot-config.o
                 0x0000000003809a68                distance_between_wheels
@@ -5452,10 +5455,7 @@ Linker script and memory map
  .bss.skillsOuttake
                 0x000000000380a010        0x1 build/custom/src/intake.o
                 0x000000000380a010                skillsOuttake
- .bss.colorSortEnabled
-                0x000000000380a011        0x1 build/custom/src/intake.o
-                0x000000000380a011                colorSortEnabled
- *fill*         0x000000000380a012        0x2 
+ *fill*         0x000000000380a011        0x3 
  .bss.lastRedTime
                 0x000000000380a014        0x4 build/custom/src/intake.o
                 0x000000000380a014                lastRedTime
