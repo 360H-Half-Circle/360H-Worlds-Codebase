@@ -1121,7 +1121,7 @@ void right4(){
   }
   );
 
-  moveToPoint(-14,-21,1,1000,false,10.5);
+  moveToPoint(-16,-21,1,1000,false,10.5);
   min_output = 7;
   moveToPoint(-32.1,-48,-1,800,false,12);
     vex::task([]{
@@ -1140,11 +1140,11 @@ void right4(){
   
   //driveToHeading(10, -90, 700, true, 10);
   driveToHeading(15, -90, 500, true, 11);
-resetPositionFront();
+// resetPositionFront();
 resetPositionRight();
 driveToHeading(-4, -160, 2000, false, 10);
 wing.set(false);
-driveToHeading(-25, -88, 2000, true, 10);
+driveToHeading(-19, -88, 2000, true, 10);
 turnToAngle(-100,500,true,10);
 left_chassis.setStopping(brake);
 right_chassis.setStopping(brake);
@@ -1153,6 +1153,8 @@ right_chassis.setStopping(brake);
 }
 
 void auton(){
+  right4();
+  return;
   inertial_sensor.setRotation(getInertialHeading()  + 90, deg);
   resetPositionBack();
   resetPositionRight();

@@ -12,7 +12,7 @@
 #define BLUE 1
 #define RED 2
 
-int selected_color = BLUE;
+int selected_color = RED;
 
 double left_intakeSpeed = 0;
 double right_intakeSpeed = 0;
@@ -69,10 +69,10 @@ void scoreMiddleGoalDriver(){
  * This function is typically used to shoot the ball out of the left_intake.
  */
 void outtake(){
-    left_intakeSpeed = -12;
-    right_intakeSpeed = -12;
-    left_intake.spin(forward, -12, voltageUnits::volt);
-    right_intake.spin(forward, -12, voltageUnits::volt);
+    left_intakeSpeed = -8;
+    right_intakeSpeed = -8;
+    left_intake.spin(forward, -8, voltageUnits::volt);
+    right_intake.spin(forward, -8, voltageUnits::volt);
     middleGoal.set(false);
     // hood.set(true);
 }
@@ -139,11 +139,27 @@ void colorSortTask() {
             sort = getSeenBlockColor() == RED && color_sort_optical.isNearObject();
             if (left_intakeSpeed < 0 || right_intakeSpeed < 0) sort = false;
 
+            std::cout << "Red Time: " << timeSinceLastRed << " Blue Time: " << timeSinceLastBlue << std::endl;
             if (sort) {
-                if (timeSinceLastBlue > 0.2) color_sort.set(true);
+                if (timeSinceLastBlue > 100) color_sort.set(true);
             } else if (getSeenBlockColor() == BLUE && color_sort_optical.isNearObject()) {
                 if (color_sort.value()) {
-                    vex::wait(75, msec);
+                    vex::wait(50, msec);
+                }
+                color_sort.set(false);
+            }
+        }
+
+        if (selected_color == RED) {
+            sort = getSeenBlockColor() == BLUE && color_sort_optical.isNearObject();
+            if (left_intakeSpeed < 0 || right_intakeSpeed < 0) sort = false;
+
+            std::cout << "Red Time: " << timeSinceLastRed << " Blue Time: " << timeSinceLastBlue << std::endl;
+            if (sort) {
+                if (timeSinceLastRed > 100) color_sort.set(true);
+            } else if (getSeenBlockColor() == RED && color_sort_optical.isNearObject()) {
+                if (color_sort.value()) {
+                    vex::wait(50, msec);
                 }
                 color_sort.set(false);
             }
