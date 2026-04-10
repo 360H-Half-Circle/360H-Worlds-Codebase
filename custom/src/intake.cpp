@@ -28,7 +28,10 @@ void manualIntake(double speed, double right_intakeSpd){
     right_intake.spin(forward, right_intakeSpd, voltageUnits::volt);
 }
 
+bool scoringLongGoal = false;
+
 void stopIntake() {
+    scoringLongGoal = false;
     intake_lift.set(false);
     skillsOuttake = false;
     left_intakeSpeed = 0;
@@ -39,6 +42,7 @@ void stopIntake() {
 }
 
 void scoreLongGoal(){
+    scoringLongGoal = true;
     left_intakeSpeed = 12;
     right_intakeSpeed = 12;
     left_intake.spin(forward, 12, voltageUnits::volt);
@@ -116,6 +120,9 @@ int getSeenBlockColor() {
 
 float lastRedTime = 0;
 float lastBlueTime = 0;
+float seenCounter = 0;
+bool lastHoodState = false;
+bool instaSort = false;
 
 void colorSortTask() {
     while (true)
@@ -124,6 +131,34 @@ void colorSortTask() {
 
         if (!colorSortEnabled) {
             color_sort.set(false);
+            continue;
+        }
+
+        bool distanceSeen = color_sort_distance.objectDistance(mm) < 40;
+
+        if (distanceSeen) {
+            seenCounter++;
+        } else {
+            seenCounter = 0;
+        }
+
+        if (scoringLongGoal) {
+            if (instaSort) {
+                vex::wait(300, msec);
+                color_sort.set(true);
+                instaSort = false;
+                std::cout << "aaaaaaaa" << std::endl;
+                vex::wait(1500, msec);
+            }
+        }
+        lastHoodState = hood.value();
+
+        if (seenCounter * 5 > 1000) {
+            color_sort.set(false);
+            if ((selected_color == RED && getSeenBlockColor() == BLUE) || (selected_color == BLUE && getSeenBlockColor() == RED)) {
+                instaSort = true;
+                std::cout << "primed" << std::endl;
+            }
             continue;
         }
 

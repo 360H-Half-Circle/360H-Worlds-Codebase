@@ -24,6 +24,7 @@ extern distance back_sensor;
 extern motor left_intake;
 extern motor right_intake;
 extern optical color_sort_optical;
+extern distance color_sort_distance;
 extern optical scoring_optical;
 extern optical matchloader_optical;
 

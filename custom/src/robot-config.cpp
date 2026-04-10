@@ -29,6 +29,7 @@ inertial inertial_sensor = inertial(PORT12);
 motor left_intake = motor(PORT18, ratio6_1, true);
 motor right_intake = motor(PORT11, ratio6_1, false);
 optical color_sort_optical = optical(PORT4);
+distance color_sort_distance = distance(PORT1);
 optical scoring_optical = optical(PORT8);
 optical matchloader_optical = optical(PORT17);
 
