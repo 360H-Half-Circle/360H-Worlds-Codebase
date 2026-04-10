@@ -1,7 +1,7 @@
 {
 	"project": {
 		"name": "360H-Worlds-Codebase",
-		"slot": 2,
+		"slot": 1,
 		"description": "Our Codebase for the 2026 Vex Robotics World Championships",
 		"platform": "V5",
 		"creationDate": "Thu, 26 Mar 2026 02:54:05 GMT",

@@ -13,76 +13,76 @@
 // Call these functions from custom/include/user.cpp
 // Format: returnType functionName() { code }
 std::vector<std::vector<double>> scaling = {
-{0, 0},
-{2.5, 0.09400453473},
-{7.5, 0.2022555992},
-{12.5, 0.2646745481},
-{17.5, 0.3548182873},
-{22.5, 0.3951412327},
-{27.5, 0.4499251424},
-{42.5, 0.5630226236},
-{57.5, 0.6381967848},
-{72.5, 0.6967510482},
-{87.5, 0.7629670943},
-{102.5, 0.7982267571},
-{117.5, 0.8649159207},
-{132.5, 0.8999937274},
-{147.5, 0.9429511551},
-{162.5, 0.976136005},
-{177.5, 1},
+  {0, 0},
+  {2.5, 0.09400453473},
+  {7.5, 0.2022555992},
+  {12.5, 0.2646745481},
+  {17.5, 0.3548182873},
+  {22.5, 0.3951412327},
+  {27.5, 0.4499251424},
+  {42.5, 0.5630226236},
+  {57.5, 0.6381967848},
+  {72.5, 0.6967510482},
+  {87.5, 0.7629670943},
+  {102.5, 0.7982267571},
+  {117.5, 0.8649159207},
+  {132.5, 0.8999937274},
+  {147.5, 0.9429511551},
+  {162.5, 0.976136005},
+  {177.5, 1},
 };
 
 double get_scale(double target) {
-// Find a point that is larger than then target
-double initial_error = target - normalizeTarget(getInertialHeading());
-initial_error = fabs(initial_error);
-int i = 0;
-for (auto j : scaling) {
-if (j[0] >= fabs(initial_error)) 
-break;
-i++;
-}
+  // Find a point that is larger than then target
+  double initial_error = target - normalizeTarget(getInertialHeading());
+  initial_error = fabs(initial_error);
+  int i = 0;
+  for (auto j : scaling) {
+    if (j[0] >= fabs(initial_error)) 
+    break;
+    i++;
+  }
 
-// If target is equal to or larger than our largest tested point, return 1.0
-if (i == scaling.size())
-return 1.0;
-// If target is equal to or smaller than our smallest tested point, return the smallest conversion
-else if (initial_error == scaling[i][0])
-return scaling[i][1];
+  // If target is equal to or larger than our largest tested point, return 1.0
+  if (i == scaling.size())
+  return 1.0;
+  // If target is equal to or smaller than our smallest tested point, return the smallest conversion
+  else if (initial_error == scaling[i][0])
+  return scaling[i][1];
 
-// Draw lines between each point
-double m = (scaling[i][1] - scaling[i - 1][1]) / (scaling[i][0] - scaling[i - 1][0]);// (y2-y1) / (x2-x1)
-double b = scaling[i][1] - (m * scaling[i][0]);// b = y - mx
-double y = (m * initial_error) + b;// y = mx + b
+  // Draw lines between each point
+  double m = (scaling[i][1] - scaling[i - 1][1]) / (scaling[i][0] - scaling[i - 1][0]);// (y2-y1) / (x2-x1)
+  double b = scaling[i][1] - (m * scaling[i][0]);// b = y - mx
+  double y = (m * initial_error) + b;// y = mx + b
 
-return y;
+  return y;
 }
 
 void smooth_turn(double p_target, double time, int speed) {
-turnPID = PID(turn_kp, turn_ki, turn_kd);
-double conversion = get_scale(p_target);
-turnPID = PID(turn_kp * conversion, turn_ki * conversion, turn_kd * conversion);
-turnToAngle(p_target, time, true, speed);
+  turnPID = PID(turn_kp, turn_ki, turn_kd);
+  double conversion = get_scale(p_target);
+  turnPID = PID(turn_kp * conversion, turn_ki * conversion, turn_kd * conversion);
+  turnToAngle(p_target, time, true, speed);
 }
 
 void left_inner_wing_lineup(){
-wing.set(true);
-driveToHeading(15, -90, 600, true, 10);
-resetPositionFront();
-resetPositionRight();
-driveToHeading(-4.2, -28, 2000, false, 10);
-wing.set(false);
-driveToHeading(-25, -92.5, 2000, true, 10);
-turnToAngle(-80,500,true,10);
-left_chassis.setStopping(brake);
-right_chassis.setStopping(brake);
+  wing.set(true);
+  driveToHeading(15, -90, 600, true, 10);
+  resetPositionFront();
+  resetPositionRight();
+  driveToHeading(-4.2, -28, 2000, false, 10);
+  wing.set(false);
+  driveToHeading(-25, -92.5, 2000, true, 10);
+  turnToAngle(-80,500,true,10);
+  left_chassis.setStopping(brake);
+  right_chassis.setStopping(brake);
 
 }
 
 void left_inner_wing_lineup_7ball(){
   
-    wing.set(true);
-    stopIntake();
+  wing.set(true);
+  stopIntake();
   driveTo(14.8, 600, true, 10);
   
   resetPositionFront();
@@ -98,9 +98,9 @@ void left_inner_wing_lineup_7ball(){
 
 }
 void left_inner_wing_lineup_split(){
-    stopIntake();
+  stopIntake();
 
-    wing.set(true);
+  wing.set(true);
   driveTo(14.8, 600, true, 10);
   resetPositionFront();
   resetPositionRight();
@@ -117,7 +117,7 @@ void left_inner_wing_lineup_split(){
 void left_inner_wing_lineup_4ball(){
   
   wing.set(true);
-    stopIntake();
+  stopIntake();
 
   //matchloader.set(false);
   driveTo(14.8, 600, true, 10);
@@ -268,142 +268,7 @@ vex::wait(1000, msec);
 left_inner_wing_lineup();
 }
 
-void mid_awp(){
-wing.set(true);
-storeIntake();
-driveTo(6, 1200, true, 10);
-resetPositionBack();
-resetPositionLeft();
-vex::task matchloaderdown([]{
-  vex::wait(800, msec);
-  matchloader.set(true);
-  return 0;
-  });
-  moveToPoint(-48, -43.6, -1, 2000, false, 11, false);
 
-smooth_turn(-90, 700, 12);
-driveChassis(5,5);
-vex::wait(1000, msec);
-resetPositionFront();
-resetPositionLeft();
-vex::wait(10, msec);
-vex::task out([]{
-  vex::wait(500,msec);
-  outtake();
-  vex::wait(50, msec);
-  stopIntake();
-  vex::wait(300,msec);
-  scoreLongGoal();
-  return 0;
-});
-boomerang(-25, -49.5, -1, -88, 0.5, 1500, false, 10, false);
-
-driveChassis(-4,-4);
-//scoreLongGoal();
-vex::wait(1000, msec);
-//turnToAngle(-95, 500, true, 12 );
-matchloader.set(false);
-driveChassis(3,3);
-vex::wait(100, msec);
-resetPositionFront();
-resetPositionLeft();
-
-smooth_turn(0, 600, 12);
-y_pos = -45;
-x_pos = -26;
-storeIntake();
-vex::task matchloaderdown1([]{
-vex::wait(400, msec);
-matchloader.set(true);
-vex::wait(200, msec);
-matchloader.set(false);
-return 0;
-});
-moveToPoint(-25, -27, 1, 2000, false, 9, false);
-
-vex::task matchloaderdown2([]{
-vex::wait(800, msec);
-matchloader.set(true);
-return 0;
-});
-moveToPoint(-24, 15.5, 1, 2000, false, 9, false);
-boomerang(-48, 33.5, 1, -90, 0.01, 2000, true, 12, false);
-smooth_turn(-90, 200, 12);
-resetPositionFront();
-resetPositionRight();
-vex::wait(10,msec);
-vex::task outtake2([]{
-outtake();
-vex::wait(70, msec);
-stopIntake();
-return 0;
-});
-boomerang(-22, 47.9, -1, -89, 0.6, 600, false, 10, false);
-scoreLongGoal();
-driveChassis(-6, -6);
-vex::wait(1000, msec);
-driveChassis(0,0);
-
-resetPositionFront();
-resetPositionRight();
-vex::task outtake4([]{
-outtake();
-vex::wait(70, msec);
-storeIntake();
-return 0;
-});
-moveToPoint(-55, 48, 1,2000, false, 10, false);
-smooth_turn(-90, 200, 12);
-driveChassis(5,5);
-vex::wait(700,msec);
-resetPositionFront();
-resetPositionRight();
-
-smooth_turn(-35, 300, 12);
-vex::task outtake3([]{
-  vex::wait(1000,msec);
-  outtake();
-  vex::wait(150, msec);
-  stopIntake();
-  return 0;
-  });
-boomerang(-19, 11.15, -1, -42, 0.6, 1400, true, 9, false);
-driveChassis(-2,-2);
-vex::wait(200,msec);
-scoreMiddleGoal();
-}
-
-void lm4ball(){
-wing.set(true);
-storeIntake();;
-//driveTo(28,9000,true,6);
-matchloader.set(true);
-moveToPoint(1,15,1,2000,false, 9);
-boomerang(-17, 20, 1, -91, 0.5, 1400, false, 6, false);
-driveChassis(5,5);
-vex::wait(100, msec);
-resetPositionFront();
-resetPositionRight();
-vex::wait(10,msec);
-boomerang(-25, 48, -1, -88, 0.5, 2000, true, 8, false);
-driveChassis(-4,-4);
-scoreLongGoal();
-vex::wait(1000, msec);
-matchloader.set(false);
-stopIntake();
-wing.set(true);
-driveToHeading(15, -90, 600, true, 10);
-resetPositionFront();
-resetPositionRight();
-driveToHeading(-4.6, -28, 2000, false, 10);
-wing.set(false);
-driveToHeading(-28.5, -92.5, 2000, true, 10);
-turnToAngle(-80,500,true,10);
-left_chassis.setStopping(brake);
-right_chassis.setStopping(brake);
-//driveToHeading(-20, -90, 2000, true, 10);
-
-}
 void lm7ball(){
 wing.set(true);
 storeIntake();;
@@ -1152,99 +1017,148 @@ right_chassis.setStopping(brake);
 
 }
 
-void auton(){
-  right4();
-  return;
-  inertial_sensor.setRotation(getInertialHeading()  + 90, deg);
+void mid_awp(){
+  wing.set(true);
+  driveTo(6, 1200, true, 10);
+  resetPositionLeft();
   resetPositionBack();
-  resetPositionRight();
-  // x: 51.3
-  // y: 20
-  //new y is 29.2
-  //new x is 27
-  
   storeIntake();
-  vex::task([]{
-    vex::wait(520, msec);
+  vex::task matchloaderdown([]{
+    vex::wait(800, msec);
     matchloader.set(true);
     return 0;
   });
 
-  moveToPoint(-14,-21,1,1000,false,10.5);
-  min_output = 9;
-  smooth_turn(-160, 300, 12);
-  moveToPoint(-47,-42,1, 1700,false,10);
-  smooth_turn(-90, 600, 11);
-  resetPositionFront();
-  resetPositionLeft();
+  moveToPoint(-48, -43.6, -1, 2000, false, 11, false);
+
+  return;
+
+  smooth_turn(-90, 700, 12);
   driveChassis(5,5);
-  vex::wait(500, msec);
+  vex::wait(1000, msec);
   resetPositionFront();
   resetPositionLeft();
-  vex::wait(5, msec);
-  moveToPoint(-48, -46.8, -1, 600, false, 11, false);
-  vex::task([]{
+  vex::wait(10, msec);
+  vex::task out([]{
+    vex::wait(500,msec);
     outtake();
-    vex::wait(150, msec);
+    vex::wait(50, msec);
     stopIntake();
-    vex::wait(350, msec);
+    vex::wait(300,msec);
     scoreLongGoal();
     return 0;
   });
-  driveToHeading(-12, -89, 500, false, 9);
-  driveChassis(-10,-10);
+  boomerang(-25, -49.5, -1, -88, 0.5, 1500, false, 10, false);
+
+  driveChassis(-4,-4);
+  //scoreLongGoal();
+  vex::wait(1000, msec);
+  //turnToAngle(-95, 500, true, 12 );
+  matchloader.set(false);
+  driveChassis(3,3);
+  vex::wait(100, msec);
+  resetPositionFront();
+  resetPositionLeft();
+
+  smooth_turn(0, 600, 12);
+  y_pos = -45;
+  x_pos = -26;
+  storeIntake();
+  vex::task matchloaderdown1([]{
+  vex::wait(400, msec);
+  matchloader.set(true);
   vex::wait(200, msec);
-  driveChassis(-4, -4);
-  scoreLongGoal();
-  vex::wait(1400, msec);
+  matchloader.set(false);
+  return 0;
+  });
+  moveToPoint(-25, -27, 1, 2000, false, 9, false);
+
+  vex::task matchloaderdown2([]{
+  vex::wait(800, msec);
+  matchloader.set(true);
+  return 0;
+  });
+  moveToPoint(-24, 15.5, 1, 2000, false, 9, false);
+  boomerang(-48, 33.5, 1, -90, 0.01, 2000, true, 12, false);
+  smooth_turn(-90, 200, 12);
+  resetPositionFront();
+  resetPositionRight();
+  vex::wait(10,msec);
+  vex::task outtake2([]{
+  outtake();
+  vex::wait(70, msec);
   stopIntake();
-  //driveToHeading(10, -90, 700, true, 10);
-  driveToHeading(15, -90, 500, true, 11);
-resetPositionFront();
-resetPositionRight();
-driveToHeading(-4, -160, 2000, false, 10);
-wing.set(false);
-driveToHeading(-25, -88, 2000, true, 10);
-turnToAngle(-100,500,true,10);
-left_chassis.setStopping(brake);
-right_chassis.setStopping(brake);
-  //boomerang(-55, 43, 1, -90, 0.4, 900, false, 7);
-  //boomerang(-55, 43, 1, -90, 0.4, 900, false, 7);
-  //driveChassis(5, 5);
-  //vex::wait(1000, msec);
-  //resetAngle(getInertialHeading() + 90);
-  
-  //logger.info("%.2f, %.2f", x_pos, y_pos);
- /*
-  moveToPoint(-40, -48, -1, 600, false, 11, false);
-  vex::task([]{
+  return 0;
+  });
+  boomerang(-22, 47.9, -1, -89, 0.6, 600, false, 10, false);
+  scoreLongGoal();
+  driveChassis(-6, -6);
+  vex::wait(1000, msec);
+  driveChassis(0,0);
+
+  resetPositionFront();
+  resetPositionRight();
+  vex::task outtake4([]{
+  outtake();
+  vex::wait(70, msec);
+  storeIntake();
+  return 0;
+  });
+  moveToPoint(-55, 48, 1,2000, false, 10, false);
+  smooth_turn(-90, 200, 12);
+  driveChassis(5,5);
+  vex::wait(700,msec);
+  resetPositionFront();
+  resetPositionRight();
+
+  smooth_turn(-35, 300, 12);
+  vex::task outtake3([]{
+    vex::wait(1000,msec);
     outtake();
     vex::wait(150, msec);
     stopIntake();
-    vex::wait(350, msec);
-    scoreLongGoal();
     return 0;
   });
-  driveToHeading(-9, -91, 500, false, 7);
-  driveChassis(-10,-10);
-  vex::wait(200, msec);
-  driveChassis(-4, -4);
+  boomerang(-19, 11.15, -1, -42, 0.6, 1400, true, 9, false);
+  driveChassis(-2,-2);
+  vex::wait(200,msec);
+  scoreMiddleGoal();
+  }
+
+  void lm4ball(){
+  wing.set(true);
+  storeIntake();;
+  //driveTo(28,9000,true,6);
+  matchloader.set(true);
+  moveToPoint(1,15,1,2000,false, 9);
+  boomerang(-17, 20, 1, -91, 0.5, 1400, false, 6, false);
+  driveChassis(5,5);
+  vex::wait(100, msec);
+  resetPositionFront();
+  resetPositionRight();
+  vex::wait(10,msec);
+  boomerang(-25, 48, -1, -88, 0.5, 2000, true, 8, false);
+  driveChassis(-4,-4);
   scoreLongGoal();
-  vex::wait(1400, msec);
+  vex::wait(1000, msec);
+  matchloader.set(false);
   stopIntake();
-  
+  wing.set(true);
+  driveToHeading(15, -90, 600, true, 10);
+  resetPositionFront();
+  resetPositionRight();
+  driveToHeading(-4.6, -28, 2000, false, 10);
+  wing.set(false);
+  driveToHeading(-28.5, -92.5, 2000, true, 10);
+  turnToAngle(-80,500,true,10);
+  left_chassis.setStopping(brake);
+  right_chassis.setStopping(brake);
+  //driveToHeading(-20, -90, 2000, true, 10);
 
-  //left_inner_wing_lineup_4ball();
-  //turnToAngle(90, 3000, true, 10);
-  //smooth_turn(180, 3000, 10);
-  //driveTo(24, 3000, true, 10);
-  //moveToPoint(5,24,1,1000,false,12);
-  //boomerang(-10,24,1,-90, 0.5, 4000,true,10);
-  //moveToPoint(-5,20,1,2000,true,10);
-  //moveToPoint(1,15,-1,2000,false,10);
-  //moveToPoint(-1,5,-1,2000,true,10);
-  */
+}
 
+void auton(){
+  mid_awp();
 }
 //lmsplitwlm(); matchloader 4+3 with mid descore ending 
 

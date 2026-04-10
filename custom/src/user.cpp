@@ -91,6 +91,8 @@ float curve(float input) {
     return (127.0 - minOutput) / (127) * i * 127 / i127 + minOutput * sgn(input);
 }
 
+float lastLongGoalTime = 0;
+
 void runDriver() {
   stopChassis(coast);
   heading_correction = false;
@@ -141,6 +143,7 @@ void runDriver() {
       //midDescore.set(false);
   } else if(l1){
       scoreLongGoal();
+      lastLongGoalTime = vex::timer::system();
       //midDescore.set(false);
   } else if(l2){
       scoreMiddleGoalDriver();
@@ -152,7 +155,10 @@ void runDriver() {
       }
   } else{
       stopIntake();
-      //midDescore.set(false);
+  }
+
+  if (vex::timer::system() - lastLongGoalTime > 200) {
+      hood.set(true);
   }
 
   if(r2){

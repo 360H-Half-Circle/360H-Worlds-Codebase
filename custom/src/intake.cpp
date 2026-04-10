@@ -12,7 +12,7 @@
 #define BLUE 1
 #define RED 2
 
-int selected_color = BLUE;
+int selected_color = RED;
 
 double left_intakeSpeed = 0;
 double right_intakeSpeed = 0;
@@ -27,6 +27,7 @@ void manualIntake(double speed, double right_intakeSpd){
     left_intake.spin(forward, speed, voltageUnits::volt);
     right_intake.spin(forward, right_intakeSpd, voltageUnits::volt);
 }
+
 void stopIntake() {
     intake_lift.set(false);
     skillsOuttake = false;
@@ -34,7 +35,7 @@ void stopIntake() {
     right_intakeSpeed = 0;
     left_intake.spin(forward, 0, voltageUnits::volt);
     right_intake.spin(forward, 0, voltageUnits::volt);
-    hood.set(true);
+    middleGoal.set(false);
 }
 
 void scoreLongGoal(){
@@ -69,15 +70,18 @@ void scoreMiddleGoalDriver(){
  * This function is typically used to shoot the ball out of the left_intake.
  */
 void outtake(){
-    left_intakeSpeed = -8;
-    right_intakeSpeed = -8;
-    left_intake.spin(forward, -8, voltageUnits::volt);
-    right_intake.spin(forward, -8, voltageUnits::volt);
+    color_sort.set(false);
+    intake_lift.set(true);
+    left_intakeSpeed = -12;
+    right_intakeSpeed = -12;
+    left_intake.spin(forward, -12, voltageUnits::volt);
+    right_intake.spin(forward, -12, voltageUnits::volt);
     middleGoal.set(false);
     // hood.set(true);
 }
 
 void outtake_skills(){
+    color_sort.set(false);
     intake_lift.set(true);
     skillsOuttake = true;
     left_intakeSpeed = -4;
@@ -139,7 +143,7 @@ void colorSortTask() {
             sort = getSeenBlockColor() == RED && color_sort_optical.isNearObject();
             if (left_intakeSpeed < 0 || right_intakeSpeed < 0) sort = false;
 
-            std::cout << "Red Time: " << timeSinceLastRed << " Blue Time: " << timeSinceLastBlue << std::endl;
+            // std::cout << "Red Time: " << timeSinceLastRed << " Blue Time: " << timeSinceLastBlue << std::endl;
             if (sort) {
                 if (timeSinceLastBlue > 100) color_sort.set(true);
             } else if (getSeenBlockColor() == BLUE && color_sort_optical.isNearObject()) {
@@ -154,7 +158,7 @@ void colorSortTask() {
             sort = getSeenBlockColor() == BLUE && color_sort_optical.isNearObject();
             if (left_intakeSpeed < 0 || right_intakeSpeed < 0) sort = false;
 
-            std::cout << "Red Time: " << timeSinceLastRed << " Blue Time: " << timeSinceLastBlue << std::endl;
+            // std::cout << "Red Time: " << timeSinceLastRed << " Blue Time: " << timeSinceLastBlue << std::endl;
             if (sort) {
                 if (timeSinceLastRed > 100) color_sort.set(true);
             } else if (getSeenBlockColor() == RED && color_sort_optical.isNearObject()) {
