@@ -1181,7 +1181,7 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
     // Check if robot has crossed the perpendicular line to the target
     perpendicular_line = ((y_pos - y) * -cos(degToRad(normalizeTarget(current_angle + add))) <= (x_pos - x) * sin(degToRad(normalizeTarget(current_angle + add))) + exittolerance);
     if(perpendicular_line && !prev_perpendicular_line) {
-      // break;
+      break;
     }
     prev_perpendicular_line = perpendicular_line;
 
