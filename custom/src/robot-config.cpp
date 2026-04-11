@@ -64,7 +64,7 @@ distance back_sensor = distance(PORT21);
 double distance_between_wheels = 10.375;
 
 // motor to wheel gear ratio * wheel diameter (in inches) * pi
-double wheel_distance_in = (36.0 / 48.0) * 6 * M_PI;
+double wheel_distance_in = (36.0 / 48.0) * 5.7 * M_PI;
 
 // PID Constants for movement
 // distance_* : Linear PID for straight driving

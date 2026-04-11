@@ -1064,32 +1064,32 @@ void mid_awp(){
 
   smooth_turn(0, 600, 12);
 
-  y_pos = -45;
+  y_pos = -40;
   x_pos = -26;
   storeIntake();
     vex::task matchloaderdown1([]{
-    vex::wait(400, msec);
+    vex::wait(200, msec);
     matchloader.set(true);
     vex::wait(200, msec);
     matchloader.set(false);
+    vex::wait(450, msec);
+    matchloader.set(true);
     return 0;
   });
-  moveToPoint(-25, -27, 1, 2000, false, 9, false);
+  moveToPoint(-25, 47, 1, 4000, false, 9, false);
 
-  vex::task matchloaderdown2([]{
-  vex::wait(800, msec);
-  matchloader.set(true);
-  return 0;
-  });
-  moveToPoint(-24, 44.5, 1, 2000, false, 9, false);
+  // vex::task matchloaderdown2([]{
+  // vex::wait(800, msec);
+  // matchloader.set(true);
+  // return 0;
+  // });
+  // moveToPoint(-24, 44.5, 1, 2000, false, 9, false);
 
-  boomerang(-48, 33.5, 1, -90, 0.01, 2000, true, 12, false);
+  boomerang(-48, 63.5, 1, -90, 0.01, 2000, true, 12, false);
+
   smooth_turn(-90, 200, 12);
   resetPositionFront();
   resetPositionRight();
-
-  stopChassis(brake);
-  vex::wait(20000000, msec);
 
   vex::wait(10,msec);
   vex::task outtake2([]{
@@ -1098,7 +1098,9 @@ void mid_awp(){
   stopIntake();
   return 0;
   });
-  boomerang(-22, 47.9, -1, -89, 0.6, 600, false, 10, false);
+
+  // CHANGE
+  boomerang(-22, 47, -1, -89, 0.6, 600*2.5, false, 3, false);
   scoreLongGoal();
   driveChassis(-6, -6);
   vex::wait(1000, msec);
