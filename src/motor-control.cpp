@@ -73,6 +73,14 @@ void resetOdom(double _x, double _y){
  */
 double getLeftRotationDegree() {
   // Get left chassis motor position in degrees
+  // std::vector<int> ports = {PORT16, PORT19, PORT20};
+  // float total = 0;
+  // for (int port : ports) {
+  //   motor m(port);
+  //   total += m.position(degrees);
+  // }
+
+  // return total / ports.size();
   return left_chassis.position(degrees);
 }
 
@@ -81,6 +89,14 @@ double getLeftRotationDegree() {
  */
 double getRightRotationDegree() {
   // Get right chassis motor position in degrees
+  // std::vector<int> ports = {PORT15, PORT14, PORT13};
+  // float total = 0;
+  // for (int port : ports) {
+  //   motor m(port);
+  //   total += m.position(degrees);
+  // }
+
+  // return total / ports.size();
   return right_chassis.position(degrees);
 }
 
@@ -861,45 +877,106 @@ void correctHeading() {
  * Assumes no external odometry tracking wheels.
  */
 
+#define CIRCUMFERENCE 3.25 * M_PI // Wheel circumference in inches (3.25" diameter)
+#define GEAR_RATIO 36.0 / 48.0 // Gear ratio from motor to wheel
+
+// Global variables for position and previous states
+double prev_vertical_dist = 0, prev_heading = 0;
+
 void trackNoOdomWheel() {
   resetChassis();
-  double prev_heading_rad = 0;
-  double prev_left_deg = 0, prev_right_deg = 0;
-  double delta_local_y_in = 0;
-
+  prev_vertical_dist = 0;
+  prev_heading = degToRad(getInertialHeading());
+  int tick = 0;
   while (true) {
-    heading_rad = degToRad(getInertialHeading());
-    double left_deg = getLeftRotationDegree();
-    double right_deg = getRightRotationDegree();
-    double delta_heading_rad = heading_rad - prev_heading_rad; // Change in heading (radians)
-    double delta_left_in = (left_deg - prev_left_deg) * wheel_distance_in / 360.0;   // Left wheel delta (inches)
-    double delta_right_in = (right_deg - prev_right_deg) * wheel_distance_in / 360.0; // Right wheel delta (inches)
-    // If no heading change, treat as straight movement
-    if (fabs(delta_heading_rad) < 1e-6) {
-      delta_local_y_in = (delta_left_in + delta_right_in) / 2.0;
-    } else {
-      // Calculate arc movement for each wheel
-      double sin_multiplier = 2.0 * sin(delta_heading_rad / 2.0);
-      double delta_local_y_left_in = sin_multiplier * (delta_left_in / delta_heading_rad + distance_between_wheels / 2.0);
-      double delta_local_y_right_in = sin_multiplier * (delta_right_in / delta_heading_rad + distance_between_wheels / 2.0);
-      delta_local_y_in = (delta_local_y_left_in + delta_local_y_right_in) / 2.0;
+    tick++;
+    if (tick % 200 == 0) {
+      logger.info("X: %.2f, Y: %.2f, Heading: %.2f", x_pos, y_pos, getInertialHeading());
     }
-    // Update global position using polar coordinates
-    double polar_angle_rad = prev_heading_rad + delta_heading_rad / 2.0;
-    double polar_radius_in = delta_local_y_in;
+    // 1. Get current sensor values
+    // Average the left and right motor positions for vertical distance
+    double left_dist = (left_chassis.position(deg) / 360.0) * CIRCUMFERENCE * GEAR_RATIO;
+    double right_dist = (left_chassis.position(deg) / 360.0) * CIRCUMFERENCE * GEAR_RATIO;
+    double current_vertical_dist = (left_dist + right_dist) / 2.0;
+    
+    // Get heading from Inertial sensor (converted to radians)
+    // VEXcode .rotation() is continuous (doesn't wrap at 360), which is ideal
+    double current_heading = inertial_sensor.rotation(deg) * (M_PI / 180.0);
 
-    x_pos += polar_radius_in * sin(polar_angle_rad);
-    y_pos += polar_radius_in * cos(polar_angle_rad);
-    
-    prev_heading_rad = heading_rad;
-    prev_left_deg = left_deg;
-    prev_right_deg = right_deg;
-    //logger.info("Position: (%f, %f) Heading: %f\u00B0", 0, 0, getInertialHeading());
-    
+    // 2. Calculate changes (Deltas)
+    double delta_dist = current_vertical_dist - prev_vertical_dist;
+    double delta_theta = current_heading - prev_heading;
+    double avg_heading = prev_heading + (delta_theta / 2.0);
 
-    
-    wait(10, msec);
+    // 3. Calculate Local Displacement
+    // We treat the movement as an arc to increase accuracy during turns
+    double local_x = 0;
+    double local_y = 0;
+
+    if (delta_theta == 0) {
+        local_x = 0; // No horizontal drift in a 1-wheel/motor-only setup
+        local_y = delta_dist;
+    } else {
+        // Chord length formula for arc movement
+        local_y = 2.0 * sin(delta_theta / 2.0) * (delta_dist / delta_theta);
+        local_x = 0; // Without a horizontal tracking wheel, we assume 0 lateral drift
+    }
+
+    // 4. Update Global Pose
+    // Convert local Y (forward/backward) into global X and Y
+    x_pos += local_y * sin(avg_heading);
+    y_pos += local_y * cos(avg_heading);
+    heading_rad = current_heading;
+
+    // 5. Save states for next loop
+    prev_vertical_dist = current_vertical_dist;
+    prev_heading = current_heading;
+
+    wait(5, msec);
   }
+
+  // resetChassis();
+  // double prev_heading_rad = 0;
+  // double prev_left_deg = 0, prev_right_deg = 0;
+  // double delta_local_y_in = 0;
+
+  // int tick = 0;
+
+  // while (true) {
+  //   tick++;
+  //   if (tick % 100 == 0) {
+  //     std::cout << "X: " << x_pos << " Y: " << y_pos << " Heading: " << getInertialHeading() << std::endl;    
+  //   }
+  //   heading_rad = degToRad(getInertialHeading());
+  //   double left_deg = getLeftRotationDegree();
+  //   double right_deg = getRightRotationDegree();
+  //   double delta_heading_rad = heading_rad - prev_heading_rad; // Change in heading (radians)
+  //   double delta_left_in = (left_deg - prev_left_deg) * wheel_distance_in / 360.0;   // Left wheel delta (inches)
+  //   double delta_right_in = (right_deg - prev_right_deg) * wheel_distance_in / 360.0; // Right wheel delta (inches)
+  //   // If no heading change, treat as straight movement
+  //   if (fabs(delta_heading_rad) < 1e-6) {
+  //     delta_local_y_in = (delta_left_in + delta_right_in) / 2.0;
+  //   } else {
+  //     // Calculate arc movement for each wheel
+  //     double sin_multiplier = 2.0 * sin(delta_heading_rad / 2.0);
+  //     double delta_local_y_left_in = sin_multiplier * (delta_left_in / delta_heading_rad + distance_between_wheels / 2.0);
+  //     double delta_local_y_right_in = sin_multiplier * (delta_right_in / delta_heading_rad + distance_between_wheels / 2.0);
+  //     delta_local_y_in = (delta_local_y_left_in + delta_local_y_right_in) / 2.0;
+  //   }
+  //   // Update global position using polar coordinates
+  //   double polar_angle_rad = prev_heading_rad + delta_heading_rad / 2.0;
+  //   double polar_radius_in = delta_local_y_in;
+
+  //   x_pos += polar_radius_in * sin(polar_angle_rad);
+  //   y_pos += polar_radius_in * cos(polar_angle_rad);
+    
+  //   prev_heading_rad = heading_rad;
+  //   prev_left_deg = left_deg;
+  //   prev_right_deg = right_deg;
+  //   //logger.info("Position: (%f, %f) Heading: %f\u00B0", 0, 0, getInertialHeading());
+    
+  //   wait(10, msec);
+  // }
 }
 
 /*

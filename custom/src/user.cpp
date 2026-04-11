@@ -20,8 +20,8 @@ vex::thread* colorsort = nullptr;
 void taskHandler(bool driver){
   antijam = new vex::thread(antiJamTask);
   colorsort = new vex::thread(colorSortTask);
+  odom = new vex::thread(trackNoOdomWheel);
   if(!driver && odom == nullptr){
-    odom = new vex::thread(trackNoOdomWheel);
   } 
   else if (driver && odom != nullptr) {
     odom->interrupt();
