@@ -64,14 +64,14 @@ distance back_sensor = distance(PORT21);
 double distance_between_wheels = 10.375;
 
 // motor to wheel gear ratio * wheel diameter (in inches) * pi
-double wheel_distance_in = (36.0 / 48.0) * 5.25 * M_PI;
+double wheel_distance_in = (36.0 / 48.0) * 6 * M_PI;
 
 // PID Constants for movement
 // distance_* : Linear PID for straight driving
 // turn_*  : PID for turning in place
 // heading_correction_* : PID for heading correction during linear movement
-double distance_kp = 1, distance_ki = 0.0, distance_kd = 6;
-double turn_kp = 0.49, turn_ki = 0.01, turn_kd = 2.7;
+double distance_kp = 1.5, distance_ki = 0, distance_kd = 6;
+double turn_kp = 0.49, turn_ki = 0.01, turn_kd = 3.1;
 double heading_correction_kp = 0.4, heading_correction_ki = 0, heading_correction_kd = 4;
 
 PID lateralPID = PID(distance_kp, distance_ki, distance_kd);

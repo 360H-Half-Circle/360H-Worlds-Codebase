@@ -18,6 +18,10 @@ double x_pos = 0, y_pos = 0;
 double correct_angle = 0;
 double heading_rad = 0;
 
+int sgn(double val) {
+  return (0 < val) - (val < 0);
+}
+
 // ============================================================================
 // CHASSIS CONTROL FUNCTIONS
 // ============================================================================
@@ -100,7 +104,7 @@ double normalizeTarget(double angle) {
  */
 double getInertialHeading(bool normalize) {
   // Get inertial sensor rotation in degrees
-  return inertial_sensor.rotation(degrees) * (3600/3558);
+  return inertial_sensor.rotation(degrees) * 1.01;
 }
 
 // ============================================================================
@@ -1177,7 +1181,7 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
     // Check if robot has crossed the perpendicular line to the target
     perpendicular_line = ((y_pos - y) * -cos(degToRad(normalizeTarget(current_angle + add))) <= (x_pos - x) * sin(degToRad(normalizeTarget(current_angle + add))) + exittolerance);
     if(perpendicular_line && !prev_perpendicular_line) {
-      break;
+      // break;
     }
     prev_perpendicular_line = perpendicular_line;
 
@@ -1226,6 +1230,10 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
     }
     prev_left_output = left_output;
     prev_right_output = right_output;
+
+    // if (abs(left_output) < 5) left_output = 5 * sgn(left_output);
+    // if (abs(right_output) < 5) right_output = 5 * sgn(right_output);
+
     driveChassis(left_output, right_output); // Apply output to chassis
     wait(10, msec);
   }
@@ -1233,7 +1241,7 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
   if(exit == true) {
     prev_left_output = 0;
     prev_right_output = 0;
-    stopChassis(vex::hold); // Stop at end if required
+    stopChassis(vex::brake); // Stop at end if required
   } 
   logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
   correct_angle = getInertialHeading(); // Update global heading

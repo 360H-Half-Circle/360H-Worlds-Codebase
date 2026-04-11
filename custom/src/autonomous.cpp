@@ -986,9 +986,9 @@ void right4(){
   }
   );
 
-  moveToPoint(-16,-21,1,1000,false,10.5);
+  moveToPoint(-16,-21,1,1000,true,10.5);
   min_output = 7;
-  moveToPoint(-32.1,-48,-1,800,false,12);
+  moveToPoint(-26.1,-48,-1,800,false,12);
     vex::task([]{
     vex::wait(450, msec);
     scoreLongGoal();
@@ -1013,8 +1013,6 @@ driveToHeading(-19, -88, 2000, true, 10);
 turnToAngle(-100,500,true,10);
 left_chassis.setStopping(brake);
 right_chassis.setStopping(brake);
-
-
 }
 
 void mid_awp(){
@@ -1161,7 +1159,7 @@ void mid_awp(){
 }
 
 void auton(){
-  mid_awp();
+  right4();
 }
 //lmsplitwlm(); matchloader 4+3 with mid descore ending 
 
