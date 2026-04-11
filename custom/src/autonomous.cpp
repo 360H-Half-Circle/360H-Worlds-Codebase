@@ -1018,18 +1018,22 @@ right_chassis.setStopping(brake);
 }
 
 void mid_awp(){
-  wing.set(true);
   driveTo(6, 1200, true, 10);
   resetPositionLeft();
   resetPositionBack();
   storeIntake();
+
+  wing.set(true);
   vex::task matchloaderdown([]{
     vex::wait(800, msec);
     matchloader.set(true);
     return 0;
   });
 
-  moveToPoint(-48, -43.6, -1, 2000, false, 11, false);
+  moveToPoint(-48, -43.6, -1, 2000, false, 5);
+  stopChassis(vex::brake);
+
+  resetPositionBack();
 
   return;
 
@@ -1154,7 +1158,6 @@ void mid_awp(){
   left_chassis.setStopping(brake);
   right_chassis.setStopping(brake);
   //driveToHeading(-20, -90, 2000, true, 10);
-
 }
 
 void auton(){

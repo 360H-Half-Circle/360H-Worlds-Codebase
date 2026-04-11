@@ -34,30 +34,31 @@ void taskHandler(bool driver){
 
 void runAutonomous() {
   auto_started = true;
-  int auton_selected = 3;
-  switch(auton_selected) {
-    case 1:
-      auton();
-      break;
-    case 2:
-      auton();
-      break;  
-    case 3:
-      auton();
-      break;
-    case 4:
-      break; 
-    case 5:
-      break;
-    case 6:
-      break;
-    case 7:
-      break;
-    case 8:
-      break;
-    case 9:
-      break;
-  }
+  auton();
+  // int auton_selected = 3;
+  // switch(auton_selected) {
+  //   case 1:
+  //     auton();
+  //     break;
+  //   case 2:
+  //     auton();
+  //     break;  
+  //   case 3:
+  //     auton();
+  //     break;
+  //   case 4:
+  //     break; 
+  //   case 5:
+  //     break;
+  //   case 6:
+  //     break;
+  //   case 7:
+  //     break;
+  //   case 8:
+  //     break;
+  //   case 9:
+  //     break;
+  // }
 }
 
 // controller_1 input variables (snake_case)
