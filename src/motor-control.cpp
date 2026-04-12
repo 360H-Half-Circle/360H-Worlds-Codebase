@@ -177,6 +177,40 @@ void scaleToMax(double& left_output, double& right_output, double max_output) {
 // MAIN DRIVE AND TURN FUNCTIONS
 // ============================================================================
 
+void driveDistanceSensor(double target_distance, distance sensor, int max_time, double max_output) {
+  PID pid = PID(0.5, 0, 1.5);
+  pid.setTarget(target_distance);
+  pid.setIntegralMax(0);
+  pid.setIntegralRange(3);
+  pid.setSmallBigErrorTolerance(0.5, 1.5);
+  pid.setSmallBigErrorDuration(50, 250);
+  pid.setDerivativeTolerance(2);
+
+  double output;
+  double start_time = vex::timer::system();
+  while (!pid.targetArrived()) {
+    double current_time = vex::timer::system(); 
+
+    if (current_time - start_time > max_time) {
+      break;
+    }
+
+    double current_distance = sensor.objectDistance(distanceUnits::in);
+    output = pid.update(current_distance);
+    scaleToMax(output, output, max_output);
+
+    // if (abs(output) < 1e-7) break;
+
+    // if (abs(output) < 0.9) {
+    //   output = 0.9 * sgn(output);
+    // }
+    driveChassis(output, output);
+    wait(10, msec);
+  }
+  stopChassis(vex::hold);
+  logger.info("Distance arrived: %.2f inches", sensor.objectDistance(distanceUnits::in));
+}
+
 /*
  * Turns the robot to a specified angle using PID control.
  * - turn_angle: Target angle to turn to (in degrees).

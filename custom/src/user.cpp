@@ -106,11 +106,6 @@ void runDriver() {
   auto_started = false;
   color_sort.set(false);
 
-  color_sort_optical.init(color_sort_optical.index());
-  color_sort_optical.setLight(vex::ledState::on);
-  color_sort_optical.setLightPower(100, pct);
-  color_sort_optical.integrationTime(5);
-
   while (true) {
     Brain.Screen.clearScreen(black);
     // [-100, 100] for controller stick axis values
@@ -242,11 +237,20 @@ void runPreAutonomous() {
     wait(10, msec);
   }
 
+  color_sort_optical.setLightPower(100, pct);
+  wait(100, msec);
+  color_sort_optical.integrationTime(5);
+
+  matchloader_optical.setLightPower(100, pct);
+  wait(100, msec);
+  matchloader_optical.integrationTime(5);
+
+  scoring_optical.setLightPower(100, pct);
+  wait(100, msec);
+  scoring_optical.integrationTime(5);
+
   controller_1.rumble("..--");
   odom = nullptr;
   resetChassis();
   taskHandler(false);
-  
-  matchloaderColorDetection.setLight(vex::ledState::on);
-  matchloaderColorDetection.setLightPower(100, pct);
 }

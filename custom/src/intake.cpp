@@ -51,11 +51,11 @@ void scoreLongGoal(){
     hood.set(false);
 }
 
-void scoreMiddleGoal(){
-    left_intakeSpeed = 12;
-    right_intakeSpeed = 12;
-    left_intake.spin(forward, 12, voltageUnits::volt);
-    right_intake.spin(forward, 12, voltageUnits::volt);
+void scoreMiddleGoal(int speed){
+    left_intakeSpeed = speed;
+    right_intakeSpeed = speed;
+    left_intake.spin(forward, speed, voltageUnits::volt);
+    right_intake.spin(forward, speed, voltageUnits::volt);
     middleGoal.set(true);
     hood.set(false);
 }
@@ -105,10 +105,8 @@ void storeIntake(){
     hood.set(true);
 }
 
-float sort_time = 0;
-
-int getSeenBlockColor() {
-    int hue = color_sort_optical.hue();
+int getSeenBlockColor(optical sensor = color_sort_optical) {
+    int hue = sensor.hue();
     if (hue > 170 && hue < 245) {
         return BLUE;
     } else if ((hue > 355 && hue < 360) || (hue < 25)) {
@@ -117,6 +115,24 @@ int getSeenBlockColor() {
         return -1; // No valid color detected
     }
 }
+
+void matchloadUntilOppositeColor(int max_time) {
+    storeIntake();
+    int startTime = vex::timer::system();
+
+    while (vex::timer::system() - startTime < max_time) {
+        vex::wait(5, msec);
+        int seenColor = getSeenBlockColor(matchloader_optical);
+        
+        if (seenColor == BLUE && selected_color == RED && matchloader_optical.isNearObject()) {
+            break;
+        } else if (seenColor == RED && selected_color == BLUE && matchloader_optical.isNearObject()) {
+            break;
+        }
+    }
+}
+
+float sort_time = 0;
 
 float lastRedTime = 0;
 float lastBlueTime = 0;

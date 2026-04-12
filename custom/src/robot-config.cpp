@@ -33,8 +33,6 @@ distance color_sort_distance = distance(PORT1);
 optical scoring_optical = optical(PORT8);
 optical matchloader_optical = optical(PORT17);
 
-optical matchloaderColorDetection = optical(PORT4);
-
 digital_out wing = digital_out(Brain.ThreeWirePort.A);
 digital_out middleGoal = digital_out(Brain.ThreeWirePort.B);
 digital_out hood = digital_out(Brain.ThreeWirePort.C);

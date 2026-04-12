@@ -1029,14 +1029,15 @@ void mid_awp(){
     return 0;
   });
 
-  moveToPoint(-48, -43.6, -1, 2500, true, 11);
+  driveDistanceSensor(22.5, back_sensor, 1200, 10);
   vex::wait(100, msec);
   
   resetPositionBack();
 
   smooth_turn(-90, 700, 12);
+
   driveChassis(5,5);
-  vex::wait(1000, msec);
+  matchloadUntilOppositeColor(1000);
   resetPositionFront();
   resetPositionLeft();
   vex::wait(10, msec);
@@ -1064,20 +1065,17 @@ void mid_awp(){
 
   smooth_turn(0, 600, 12);
 
-  y_pos = -40;
-  x_pos = -26;
+  // y_pos = -40;
+  // x_pos = -26;
+  resetPositionBack();
+  resetPositionLeft();
   storeIntake();
-    vex::task matchloaderdown1([]{
-    vex::wait(200, msec);
-    matchloader.set(true);
-    vex::wait(200, msec);
-    matchloader.set(false);
-    return 0;
-  });
-  moveToPoint(-25, 17, 1, 4000, false, 9, false);
-  matchloader.set(true);
 
-  boomerang(-45, 26.5, 1, -90, 0.01, 2000, true, 12, false);
+  moveToPoint(-23, 17, 1, 4000, false, 9, false);
+
+  boomerang(-45, 28, 1, -90, 0.01, 2000, true, 12, false);
+
+  matchloader.set(true);
 
   smooth_turn(-90, 200, 12);
   resetPositionFront();
@@ -1100,7 +1098,6 @@ void mid_awp(){
   resetPositionFront();
   resetPositionRight();
   vex::task outtake4([]{
-    outtake();
     vex::wait(70, msec);
     storeIntake();
     return 0;
@@ -1108,22 +1105,21 @@ void mid_awp(){
   moveToPoint(-50, 48, 1,500, false, 10, false);
   smooth_turn(-90, 200, 12);
   driveChassis(5,5);
-  vex::wait(700,msec);
+  matchloadUntilOppositeColor(800);
   resetPositionFront();
   resetPositionRight();
 
   smooth_turn(-35, 300, 12);
-  vex::task outtake3([]{
-    vex::wait(1000,msec);
-    outtake();
-    vex::wait(150, msec);
-    stopIntake();
-    return 0;
-  });
+  
   boomerang(-17, 13.15, -1, -42, 0.6, 1400, true, 9, false);
   driveChassis(-2,-2);
   vex::wait(200,msec);
-  scoreMiddleGoal();
+  scoreMiddleGoal(6);
+  vex::wait(500,msec);
+  driveTo(9,1000,true,11);
+  midDescore.set(true);
+  middleGoal.set(true);
+  driveTo(-9,1000,true,4);
 }
 
 void lm4ball(){
@@ -1161,22 +1157,24 @@ void adaptive9Hood() {
   inertial_sensor.setRotation(getInertialHeading()  + 90, deg);
   resetPositionBack();
   resetPositionRight();
+  wing.set(true);
   
   storeIntake();
+
+  moveToPoint(-18,-27,1,1000,true,10.5);
+
   vex::task([]{
-    vex::wait(520, msec);
+    vex::wait(800, msec);
     matchloader.set(true);
     return 0;
-  }
-  );
-
-  moveToPoint(-18,-25,1,1000,true,10.5);
-
+  });
   boomerang(-10, -55, 1, 180, 0.5, 1000, true, 10);
+  
   smooth_turn(180, 300, 12);
+  matchloader.set(false);
 
   vex::task([]{
-    vex::wait(450, msec);
+    vex::wait(600, msec);
     matchloader.set(true);
     return 0;
   });
@@ -1187,8 +1185,7 @@ void adaptive9Hood() {
   resetPositionRight();
 
   // smooth_turn(52, 500, 12);
-  moveToPoint(-40,-47,-1, 2000,true,10.5);
-  matchloader.set(true);
+  moveToPoint(-40,-48.5,-1, 2000,true,10.5);
   smooth_turn(270, 500, 12);
 
   resetPositionFront();
@@ -1199,8 +1196,30 @@ void adaptive9Hood() {
   resetPositionFront();
   resetPositionLeft();
 
-  // moveToPoint(-12, -35, -1, 2000, false, 10.5);
-  // smooth_turn(270, 500, 12);
+  matchloadUntilOppositeColor(1000);
+  moveToPoint(-30, -40, -1, 2000, false, 10);
+  turnToAngle(270, 500, 12);
+  driveTo(-13, 500, true, 10);
+  wing.set(false);
+  
+  driveToHeading(20, -88, 2000, true, 10);
+  driveToHeading(10, -160, 2000, false, 10);
+  // smooth_turn(270, 300, 12);
+
+  // resetPositionFront();
+  // resetPositionLeft();
+  // vex::wait(100, msec);
+
+  boomerang(-25, -52.5, -1, 270, 0.7, 1500, true, 9, false);
+
+  driveChassis(-4,-4);
+  scoreLongGoal();
+  colorSortEnabled = false;
+  color_sort.set(false);
+  vex::wait(1500, msec);
+  colorSortEnabled = true;
+  stopChassis(vex::coast);
+  hood.set(true);
 }
 
 void auton(){
@@ -1211,8 +1230,9 @@ void auton(){
   // x_pos = 0;
   // y_pos = 0;
   // moveToPoint(0, 24, 1, 2000000, true, 12);
-  mid_awp();
-  // adaptive9Hood();
+  // mid_awp();
+    //driveToHeading(10, -90, 700, true, 10)
+  adaptive9Hood();
 }
 //lmsplitwlm(); matchloader 4+3 with mid descore ending 
 
