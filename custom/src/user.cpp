@@ -32,7 +32,23 @@ void taskHandler(bool driver){
 
 }
 
+void activeOpticals() {
+  matchloader_optical.setLightPower(100, pct);
+  wait(100, msec);
+  matchloader_optical.integrationTime(5);
+
+  scoring_optical.setLightPower(100, pct);
+  wait(100, msec);
+  scoring_optical.integrationTime(5);
+
+  color_sort_optical.setLightPower(100, pct);
+  wait(100, msec);
+  color_sort_optical.integrationTime(5);
+}
+
+
 void runAutonomous() {
+  activeOpticals();
   auto_started = true;
   auton();
   // int auton_selected = 3;
@@ -105,6 +121,8 @@ void runDriver() {
   matchloader.set(false);
   auto_started = false;
   color_sort.set(false);
+
+  activeOpticals();
 
   while (true) {
     Brain.Screen.clearScreen(black);
@@ -237,17 +255,7 @@ void runPreAutonomous() {
     wait(10, msec);
   }
 
-  color_sort_optical.setLightPower(100, pct);
-  wait(100, msec);
-  color_sort_optical.integrationTime(5);
-
-  matchloader_optical.setLightPower(100, pct);
-  wait(100, msec);
-  matchloader_optical.integrationTime(5);
-
-  scoring_optical.setLightPower(100, pct);
-  wait(100, msec);
-  scoring_optical.integrationTime(5);
+  activeOpticals();
 
   controller_1.rumble("..--");
   odom = nullptr;

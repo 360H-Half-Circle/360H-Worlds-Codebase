@@ -132,6 +132,30 @@ void matchloadUntilOppositeColor(int max_time) {
     }
 }
 
+bool scoreUntilFinished(int max_time) {
+    int startTime = vex::timer::system();
+    scoreLongGoal();
+
+    int counter = 0;
+    bool scored = false;
+
+    while (vex::timer::system() - startTime < max_time) {
+        vex::wait(5, msec);
+        bool seen = scoring_optical.isNearObject();
+
+        if (seen) counter = 0;
+        else counter += 5;
+
+        if (counter > 250) {
+            scored = true;
+            break;
+        }
+    }
+
+    stopIntake();
+    return scored;
+}
+
 float sort_time = 0;
 
 float lastRedTime = 0;
