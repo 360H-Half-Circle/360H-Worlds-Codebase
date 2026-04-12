@@ -7,7 +7,7 @@ extern double hoodSpeed;
 extern void scoreLongGoal();
 extern void scoreMiddleGoal(int speed = 12);
 extern void scoreMiddleGoalDriver();
-extern void outtake();
+extern void outtake(int speed = 12);
 extern void outtake_skills();
 extern void stopIntake();
 extern void storeIntake();

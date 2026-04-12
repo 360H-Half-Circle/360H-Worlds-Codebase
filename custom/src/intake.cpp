@@ -73,13 +73,13 @@ void scoreMiddleGoalDriver(){
  * @brief Move the left_intake backwards at maximum speed to eject the ball.
  * This function is typically used to shoot the ball out of the left_intake.
  */
-void outtake(){
+void outtake(int speed){
     color_sort.set(false);
     intake_lift.set(true);
-    left_intakeSpeed = -12;
-    right_intakeSpeed = -12;
-    left_intake.spin(forward, -12, voltageUnits::volt);
-    right_intake.spin(forward, -12, voltageUnits::volt);
+    left_intakeSpeed = -speed;
+    right_intakeSpeed = -speed;
+    left_intake.spin(forward, -speed, voltageUnits::volt);
+    right_intake.spin(forward, -speed, voltageUnits::volt);
     middleGoal.set(false);
     // hood.set(true);
 }
