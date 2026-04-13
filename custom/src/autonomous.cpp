@@ -1282,7 +1282,7 @@ void adaptive9HoodLeft() {
     matchloader.set(true);
     return 0;
   });
-  boomerang(-10, 45, 1, 0, 0.5, 1000, true, 10);
+  boomerang(-12, 45, 1, 0, 0.5, 1000, true, 10);
   
   smooth_turn(0, 300, 12);
   matchloader.set(false);
@@ -1298,10 +1298,8 @@ void adaptive9HoodLeft() {
   resetPositionBack();
   resetPositionLeft();
 
-  moveToPoint(-25,35.5,-1, 2000,true,10.5);
+  moveToPoint(-25,40.5,-1, 2000,true,10.5);
   smooth_turn(270, 500, 12);
-
-  vex::wait(5000000, msec);
 
   resetPositionFront();
   resetPositionRight();
@@ -1324,26 +1322,28 @@ void adaptive9HoodLeft() {
   resetPositionRight();
 
   // moveToPoint(-30, -40, -1, 2000, true, 10);
-  boomerang(-30, 56, -1, 270, 0.5, 2000, true, 10.5);
+  boomerang(-30, 57.25, -1, 270, 0.5, 2000, true, 10.5);
 
   colorSortEnabled = false;
   color_sort.set(false);
 
   matchloader.set(false);
-  driveToHeading(-30, 290, 1000, true, 10);
+  driveToHeading(-30, 280, 1000, true, 10);
   turnToAngle(270, 400, 12);
   wing.set(false);
   
-  driveToHeading(20, -90, 2000, true, 10);
-  driveToHeading(12, -200, 2000, false, 10);
-  smooth_turn(-90, 400, 12);
-
-  // resetPositionFront();
   resetPositionRight();
 
-  vex::wait(100, msec);
+  driveToHeading(20, -90, 2000, true, 10);
+  driveToHeading(14, -200, 2000, false, 10);
+  smooth_turn(-90, 400, 12);
 
-  moveToPoint(-23, 47.5, -1, 600, true, 9);
+  resetPositionFront();
+  resetPositionRight();
+
+  // GOAL
+  moveToPoint(-25, 51, -1, 800, true, 7);
+  // driveToHeading(-10, 270, 800, true);
 
   driveChassis(-8,-4);
   bool scored = scoreUntilFinished(3000);
@@ -1352,33 +1352,32 @@ void adaptive9HoodLeft() {
   colorSortEnabled = true; 
 
   std::cout << "Scored: " << scored << std::endl;
-  if (scored) {
-    hood.set(true);
-    left_chassis.setStopping(vex::brake);
-    right_chassis.setStopping(vex::brake);
-    return;
-  }
+  // if (scored) {
+  //   hood.set(true);
+  //   left_chassis.setStopping(vex::brake);
+  //   right_chassis.setStopping(vex::brake);
+  //   return;
+  // }
 
-  stopIntake();
-  driveChassis(3,3);
-  vex::wait(100, msec);
   resetPositionFront();
-  resetPositionLeft();
-
-  smooth_turn(0, 600, 12);
-
-  hood.set(true);
-
-  resetPositionBack();
-  resetPositionLeft();
-  storeIntake();
-
-  vex::task([]{
-    vex::wait(500, msec);
-    outtake(6);
+  resetPositionRight();
+  stopIntake();
+  vex::task([](){
+    vex::wait(250, msec);
+    hood.set(true);
     return 0;
   });
-  boomerang(-3, -7, 1, 45, 0.6, 1000, true, 9, false);
+  moveToPoint(-40, 47, 1, 1000, true);
+
+  resetPositionFront();
+  resetPositionRight();
+
+  smooth_turn(-45, 300, 12);
+  
+  boomerang(-7, 7, -1, -45, 0.6, 1400, true, 9, false);
+  driveChassis(-2,-2);
+  vex::wait(200,msec);
+  scoreMiddleGoal(6);
 }
 
 void auton(){
