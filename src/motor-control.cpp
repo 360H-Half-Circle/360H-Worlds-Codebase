@@ -186,6 +186,15 @@ void driveDistanceSensor(double target_distance, distance sensor, int max_time, 
   pid.setSmallBigErrorDuration(50, 250);
   pid.setDerivativeTolerance(2);
 
+  PID anglePID = PID(0.2, 0, 1);
+  double currentHeading = getInertialHeading();
+  double targetHeading = round(currentHeading / 90.0) * 90.0;
+
+  if (targetHeading >= 360) targetHeading = 0;
+  anglePID.setTarget(targetHeading);
+
+  turnToAngle(targetHeading, 150, true);
+
   double output;
   double start_time = vex::timer::system();
   while (!pid.targetArrived()) {
@@ -199,13 +208,19 @@ void driveDistanceSensor(double target_distance, distance sensor, int max_time, 
     output = pid.update(current_distance);
     scaleToMax(output, output, max_output);
 
-    // if (abs(output) < 1e-7) break;
+    // 2. Calculate Heading Correction (Steering)
+    // We use getRotation or heading; ensure you handle the -180 to 180 wrap if necessary
+    double heading_error = targetHeading - getInertialHeading();
+    
+    // Standardize error to shortest path (-180 to 180)
+    while (heading_error > 180) heading_error -= 360;
+    while (heading_error < -180) heading_error += 360;
+    
+    double steer_output = anglePID.update(getInertialHeading()); 
 
-    // if (abs(output) < 0.9) {
-    //   output = 0.9 * sgn(output);
-    // }
-    driveChassis(output, output);
-    wait(10, msec);
+    // 3. Combine outputs
+    // Left = Drive + Steer, Right = Drive - Steer
+    driveChassis(output + steer_output, output - steer_output);
   }
   stopChassis(vex::hold);
   logger.info("Distance arrived: %.2f inches", sensor.objectDistance(distanceUnits::in));

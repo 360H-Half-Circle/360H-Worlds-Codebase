@@ -1029,8 +1029,10 @@ void mid_awp(){
     return 0;
   });
 
-  driveDistanceSensor(22.5, back_sensor, 1200, 10);
+  driveDistanceSensor(24, back_sensor, 1200, 10);
   vex::wait(100, msec);
+
+  // return;
   
   resetPositionBack();
 
@@ -1041,22 +1043,11 @@ void mid_awp(){
   resetPositionFront();
   resetPositionLeft();
   vex::wait(10, msec);
-  vex::task out([]{
-    vex::wait(500,msec);
-    outtake();
-    vex::wait(50, msec);
-    stopIntake();
-    vex::wait(300,msec);
-    scoreLongGoal();
-    return 0;
-  });
 
   boomerang(-25, -50.5, -1, -88, 0.5, 1500, false, 9, false);
 
   driveChassis(-4,-4);
-  //scoreLongGoal();
-  vex::wait(1000, msec);
-  //turnToAngle(-95, 500, true, 12 );
+  scoreUntilFinished(1000);
   matchloader.set(false);
   driveChassis(3,3);
   vex::wait(100, msec);
@@ -1082,26 +1073,15 @@ void mid_awp(){
   resetPositionRight();
 
   vex::wait(10, msec);
-  vex::task outtake2([]{
-    outtake();
-    vex::wait(70, msec);
-    stopIntake();
-    return 0;
-  });
 
   boomerang(-22, 47, -1, -89, 0.6, 600, false, 9, false);
-  scoreLongGoal();
   driveChassis(-6, -6);
-  vex::wait(1000, msec);
+  scoreUntilFinished(1000);
   driveChassis(0,0);
 
   resetPositionFront();
   resetPositionRight();
-  vex::task outtake4([]{
-    vex::wait(70, msec);
-    storeIntake();
-    return 0;
-  });
+  
   moveToPoint(-50, 48, 1,500, false, 10, false);
   smooth_turn(-90, 200, 12);
   driveChassis(5,5);
@@ -1114,8 +1094,8 @@ void mid_awp(){
   boomerang(-17, 13.15, -1, -42, 0.6, 1400, true, 9, false);
   driveChassis(-2,-2);
   vex::wait(200,msec);
-  scoreMiddleGoal(6);
-  vex::wait(500,msec);
+  scoreMiddleGoal(4);
+  vex::wait(1000,msec);
   driveTo(9,1000,true,11);
   midDescore.set(true);
   middleGoal.set(true);
@@ -1381,7 +1361,8 @@ void adaptive9HoodLeft() {
 }
 
 void auton(){
-  adaptive9HoodLeft();
+  mid_awp();
+  // adaptive9HoodLeft();
 }
 
 //lmsplitwlm(); matchloader 4+3 with mid descore ending 
