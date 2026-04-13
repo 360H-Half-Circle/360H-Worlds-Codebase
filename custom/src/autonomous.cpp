@@ -1361,13 +1361,13 @@ void adaptive9HoodLeft() {
 }
 
 void auton(){
-  mid_awp();
-  // adaptive9HoodLeft();
+  // right4();
+  adaptive9HoodRight();
 }
 
 //lmsplitwlm(); matchloader 4+3 with mid descore ending 
 
-
+ 
 /*
 
 Funcitons
