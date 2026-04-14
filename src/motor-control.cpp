@@ -186,7 +186,7 @@ void driveDistanceSensor(double target_distance, distance sensor, int max_time, 
   pid.setSmallBigErrorDuration(50, 250);
   pid.setDerivativeTolerance(2);
 
-  PID anglePID = PID(0.2, 0, 1);
+  PID anglePID = PID(0.3, 0, 1);
   double currentHeading = getInertialHeading();
   double targetHeading = round(currentHeading / 90.0) * 90.0;
 

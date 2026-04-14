@@ -12,7 +12,7 @@
 #define BLUE 1
 #define RED 2
 
-int selected_color = RED;
+int selected_color = BLUE;
 
 double left_intakeSpeed = 0;
 double right_intakeSpeed = 0;
