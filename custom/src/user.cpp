@@ -50,6 +50,8 @@ void activeOpticals() {
 void runAutonomous() {
   activeOpticals();
   auto_started = true;
+  // auton();
+  logger.fatal("aaaa");
   auton();
   // int auton_selected = 3;
   // switch(auton_selected) {

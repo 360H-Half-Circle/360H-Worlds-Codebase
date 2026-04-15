@@ -1016,6 +1016,7 @@ right_chassis.setStopping(brake);
 }
 
 void mid_awp(){
+  // std::cout << "midksaiodksaopk" << std::endl;
   inertial_sensor.setRotation(0, deg);
 
   storeIntake();
@@ -1334,14 +1335,16 @@ void adaptive9HoodLeft() {
 
   colorSortEnabled = true; 
 
+  scored = true;
   std::cout << "Scored: " << scored << std::endl;
-  // if (scored) {
-  //   hood.set(true);
-  //   left_chassis.setStopping(vex::brake);
-  //   right_chassis.setStopping(vex::brake);
-  //   return;
-  // }
+  if (scored) {
+    hood.set(true);
+    left_chassis.setStopping(vex::brake);
+    right_chassis.setStopping(vex::brake);
+    return;
+  }
 
+  return;
   resetPositionFront();
   resetPositionRight();
   stopIntake();
