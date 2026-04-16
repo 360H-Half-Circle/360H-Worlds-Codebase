@@ -1016,7 +1016,6 @@ right_chassis.setStopping(brake);
 }
 
 void mid_awp(){
-  // std::cout << "midksaiodksaopk" << std::endl;
   inertial_sensor.setRotation(0, deg);
 
   storeIntake();
