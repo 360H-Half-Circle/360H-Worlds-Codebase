@@ -87,6 +87,7 @@ float curve(float input) {
 float lastLongGoalTime = 0;
 
 void runDriver() {
+  // auton();
   stopChassis(coast);
   heading_correction = false;
   bool downPressed;
