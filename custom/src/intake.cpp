@@ -197,7 +197,6 @@ void colorSortTask() {
             color_sort.set(false);
             if ((selected_color == RED && getSeenBlockColor() == BLUE) || (selected_color == BLUE && getSeenBlockColor() == RED)) {
                 instaSort = true;
-                std::cout << "primed" << std::endl;
             }
             continue;
         }

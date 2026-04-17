@@ -4,11 +4,27 @@
 #include "../custom/include/intake.h"
 #include "../custom/include/logger.h"
 #include "../custom/include/robot-config.h"
+#include "../custom/include/button.hpp"
+#include "../custom/include/image.h"
 // Modify autonomous, driver, or pre-auton code below
 
 #define SKILLS false
 #define BLUE 1
 #define RED 2
+
+std::vector<Button> buttons;
+
+void userInterfaceTask() {
+  for (Button& b : buttons) b.draw();
+
+  while (true) {
+    for (Button& b : buttons) {
+      if (b.isPressed()) b.pressed();
+    }
+
+    vex::wait(20, msec); // Don't hog the CPU
+  }
+}
 
 // Modify autonomous, driver, or pre-auton code below
 int auton_selected = 5;
@@ -17,19 +33,18 @@ bool auto_started = false;
 vex::thread* odom = nullptr;
 vex::thread* antijam = nullptr;
 vex::thread* colorsort = nullptr;
+vex::thread* buttonPress = nullptr;
 void taskHandler(bool driver){
   antijam = new vex::thread(antiJamTask);
   colorsort = new vex::thread(colorSortTask);
   odom = new vex::thread(trackNoOdomWheel);
-  if(!driver && odom == nullptr){
-  } 
-  else if (driver && odom != nullptr) {
+  buttonPress = new vex::thread(userInterfaceTask);
+  if(!driver && odom == nullptr) { 
+  } else if (driver && odom != nullptr) {
     odom->interrupt();
     delete odom;
-    odom = nullptr;
-  
-}
-
+    odom = nullptr; 
+  }
 }
 
 void activeOpticals() {
@@ -46,6 +61,28 @@ void activeOpticals() {
   color_sort_optical.integrationTime(5);
 }
 
+void autoSelector() {
+  Button redLeft(10, 20, 100, 50, "R Left", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+  });
+  buttons.push_back(redLeft);
+
+  Button redRight(10 + 120, 20, 100, 50, "R Right", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+  });
+  buttons.push_back(redRight);
+
+  Button blueLeft(10 + 120*2, 20, 100, 50, "B Left", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+  });
+  buttons.push_back(blueLeft);
+
+  Button blueRight(10 + 120*3, 20, 100, 50, "B Right", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+  });
+  buttons.push_back(blueRight);
+
+}
 
 void runAutonomous() {
   activeOpticals();
@@ -173,6 +210,11 @@ void runDriver() {
   if (controller_1.ButtonX.PRESSED) {
     colorSortEnabled = !colorSortEnabled;
   }
+
+  if (controller_1.ButtonLeft.PRESSED) {
+    if (selected_color == BLUE) selected_color = RED;
+    else if (selected_color == RED) selected_color = BLUE;
+  }
   
   if(controller_1.ButtonUp.PRESSED){
       std::vector<vex::motor*> drivetrainMotors = {
@@ -197,7 +239,7 @@ void runDriver() {
       double averageTemperature = temperatureSum / drivetrainMotors.size();
       temperatureSum = 0.0;
       
-      std::string color = color_selected == BLUE ? "B" : "R";
+      std::string color = selected_color == BLUE ? "B" : "R";
       std::string enabled = colorSortEnabled ? "Y" : "N";
 
       char buf[32];
@@ -211,15 +253,6 @@ void runDriver() {
       controller_1.Screen.setCursor(1, 1);
       controller_1.Screen.print(buf);
   }
-
-  // if(controller_1.ButtonDown.PRESSED){
-  //     downPressed = !downPressed;
-  //     if(downPressed){
-  //         matchloader.set(true);
-  //     } else{
-  //         matchloader.set(false);
-  //     }
-  // }
 
     wait(15, msec);
   }
@@ -238,4 +271,6 @@ void runPreAutonomous() {
   odom = nullptr;
   resetChassis();
   taskHandler(false);
+
+  autoSelector();
 }
