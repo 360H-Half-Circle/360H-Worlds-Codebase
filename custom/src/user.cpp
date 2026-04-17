@@ -127,7 +127,7 @@ void autoSelector() {
     selectAuton(1);
   });
 
-  Button home(10, 150, 100, 50, "Home", vex::color::green, [] {
+  Button home(10, 150, 100, 40, "Home", vex::color::black, [] {
     selectPage(0);
   });
 
