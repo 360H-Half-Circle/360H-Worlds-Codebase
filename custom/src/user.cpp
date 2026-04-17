@@ -12,15 +12,29 @@
 #define BLUE 1
 #define RED 2
 
+std::string autonNames[] = {
+  "Red SWP",
+  "Blue SWP"
+};
+
+int selected_auton = 0;
+int selectedPage = 0;
+std::vector<std::vector<Button>> pages;
 std::vector<Button> buttons;
 
 void userInterfaceTask() {
-  for (Button& b : buttons) b.draw();
+  for (Button& b : pages[selectedPage]) b.draw();
 
   while (true) {
-    for (Button& b : buttons) {
-      if (b.isPressed()) b.pressed();
+    for (Button& b : pages[selectedPage]) {
+      if (b.isPressed()) {
+        b.pressed();
+      }
     }
+
+    Brain.Screen.setFillColor(vex::color::black);
+    Brain.Screen.setPenColor(vex::color::white); 
+    Brain.Screen.printAt(400, 230, autonNames[selected_auton].c_str());
 
     vex::wait(20, msec); // Don't hog the CPU
   }
@@ -61,27 +75,63 @@ void activeOpticals() {
   color_sort_optical.integrationTime(5);
 }
 
+void selectPage(int page) {
+  selectedPage = page;
+  Brain.Screen.clearScreen();
+  for (Button b : pages[selectedPage]) {
+    b.draw();
+  }
+}
+
+void selectAuton(int auton) {
+  selected_auton = auton;
+  // Brain.Screen.setCursor(0, 200);
+  // Brain.Screen.clearScreen();
+  // for (Button b : pages[selectedPage]) {
+  //   b.draw();
+  // }
+}
+
 void autoSelector() {
   Button redLeft(10, 20, 100, 50, "R Left", vex::color(255, 0, 0), [] {
     selected_color = RED;
+    selectPage(1);
   });
-  buttons.push_back(redLeft);
 
   Button redRight(10 + 120, 20, 100, 50, "R Right", vex::color(255, 0, 0), [] {
     selected_color = RED;
+    selectPage(2);
   });
-  buttons.push_back(redRight);
 
   Button blueLeft(10 + 120*2, 20, 100, 50, "B Left", vex::color(0, 0, 255), [] {
     selected_color = BLUE;
+    selectPage(3);
   });
-  buttons.push_back(blueLeft);
 
   Button blueRight(10 + 120*3, 20, 100, 50, "B Right", vex::color(0, 0, 255), [] {
     selected_color = BLUE;
+    selectPage(4);
   });
-  buttons.push_back(blueRight);
 
+  Button redSWP(10 + 120, 20 + 70, 100, 50, "R SWP", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(0);
+  });
+
+  Button blueSWP(10 + 120*2, 20 + 70, 100, 50, "B SWP", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(1);
+  });
+
+  Button home(10, 150, 100, 50, "Home", vex::color::green, [] {
+    selectPage(0);
+  });
+
+  pages.push_back({redLeft, redRight, blueLeft, blueRight, redSWP, blueSWP});
+  pages.push_back({home});
+  pages.push_back({home});
+  pages.push_back({home});
+  pages.push_back({home});
 }
 
 void runAutonomous() {
@@ -258,8 +308,7 @@ void runDriver() {
   }
 }
 
-void runPreAutonomous() {
-  
+void runPreAutonomous() {  
   inertial_sensor.calibrate();
   while (inertial_sensor.isCalibrating()) {
     wait(10, msec);

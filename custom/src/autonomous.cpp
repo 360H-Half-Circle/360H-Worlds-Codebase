@@ -1367,29 +1367,29 @@ void adaptive9HoodLeft() {
 }
 
 void auton(){
-  // wing.set(true);
-  // vex::wait(5000, msec);
-  // wing.set(false);
-  // color_sort.set(true);
-  // vex::wait(5000, msec);
-  // color_sort.set(false);
-  // middleGoal.set(true);
-  // vex::wait(5000, msec);
-  // middleGoal.set(false);
-  // midDescore.set(true);
-  // vex::wait(5000, msec);
-  // midDescore.set(false);
-  // matchloader.set(true);
-  // vex::wait(5000, msec);
-  // matchloader.set(false);
-  // intake_lift.set(true);
-  // vex::wait(5000, msec);
-  // intake_lift.set(false);
-  // hood.set(true);
-  // vex::wait(5000, msec);
-  // hood.set(false);
-  // vex::wait(500000, msec);
-  // right4();
+  wing.set(true);
+  vex::wait(5000, msec);
+  wing.set(false);
+  color_sort.set(true);
+  vex::wait(5000, msec);
+  color_sort.set(false);
+  middleGoal.set(true);
+  vex::wait(5000, msec);
+  middleGoal.set(false);
+  midDescore.set(true);
+  vex::wait(5000, msec);
+  midDescore.set(false);
+  matchloader.set(true);
+  vex::wait(5000, msec);
+  matchloader.set(false);
+  intake_lift.set(true);
+  vex::wait(5000, msec);
+  intake_lift.set(false);
+  hood.set(true);
+  vex::wait(5000, msec);
+  hood.set(false);
+  vex::wait(500000, msec);
+  right4();
   mid_awp();
   // adaptive9HoodRight();
 }
