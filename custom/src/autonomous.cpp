@@ -1221,7 +1221,7 @@ void adaptive9HoodRight() {
 
   std::cout << "Scored: " << scored << std::endl;
   if (scored) {
-    hood.set(true);
+    hood.set(false);
     left_chassis.setStopping(vex::brake);
     right_chassis.setStopping(vex::brake);
     return;
@@ -1235,7 +1235,7 @@ void adaptive9HoodRight() {
 
   smooth_turn(0, 600, 12);
 
-  hood.set(true);
+  hood.set(false);
 
   resetPositionBack();
   resetPositionLeft();
@@ -1338,7 +1338,7 @@ void adaptive9HoodLeft() {
   scored = true;
   std::cout << "Scored: " << scored << std::endl;
   if (scored) {
-    hood.set(true);
+    hood.set(false);
     left_chassis.setStopping(vex::brake);
     right_chassis.setStopping(vex::brake);
     return;
@@ -1350,7 +1350,7 @@ void adaptive9HoodLeft() {
   stopIntake();
   vex::task([](){
     vex::wait(250, msec);
-    hood.set(true);
+    hood.set(false);
     return 0;
   });
   moveToPoint(-40, 47, 1, 1000, true);
@@ -1385,9 +1385,9 @@ void auton(){
   intake_lift.set(true);
   vex::wait(5000, msec);
   intake_lift.set(false);
-  hood.set(true);
-  vex::wait(5000, msec);
   hood.set(false);
+  vex::wait(5000, msec);
+  hood.set(true);
   vex::wait(500000, msec);
   right4();
   mid_awp();

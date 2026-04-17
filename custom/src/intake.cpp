@@ -48,7 +48,7 @@ void scoreLongGoal(){
     left_intake.spin(forward, 12, voltageUnits::volt);
     right_intake.spin(forward, 12, voltageUnits::volt);
     middleGoal.set(false);
-    hood.set(false);
+    hood.set(true);
 }
 
 void scoreMiddleGoal(int speed){
@@ -57,7 +57,7 @@ void scoreMiddleGoal(int speed){
     left_intake.spin(forward, speed, voltageUnits::volt);
     right_intake.spin(forward, speed, voltageUnits::volt);
     middleGoal.set(true);
-    hood.set(false);
+    hood.set(true);
 }
 
 void scoreMiddleGoalDriver(){
@@ -66,7 +66,7 @@ void scoreMiddleGoalDriver(){
     left_intake.spin(forward, 12, voltageUnits::volt);
     right_intake.spin(forward, 12, voltageUnits::volt);
     middleGoal.set(true);
-    hood.set(false);
+    hood.set(true);
 }
 
 /**

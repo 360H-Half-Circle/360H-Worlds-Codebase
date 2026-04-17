@@ -56,7 +56,7 @@ void taskHandler(bool driver){
   antijam = new vex::thread(antiJamTask);
   colorsort = new vex::thread(colorSortTask);
   odom = new vex::thread(trackNoOdomWheel);
-  buttonPress = new vex::thread(userInterfaceTask);
+  // buttonPress = new vex::thread(userInterfaceTask);
   if(!driver && odom == nullptr) { 
   } else if (driver && odom != nullptr) {
     odom->interrupt();
@@ -240,7 +240,7 @@ void runDriver() {
   }
 
   if (vex::timer::system() - lastLongGoalTime > 200) {
-      hood.set(true);
+      hood.set(false);
   }
 
   if(r2){
