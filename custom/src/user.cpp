@@ -33,6 +33,10 @@ void userInterfaceTask() {
     }
 
     Brain.Screen.setFillColor(vex::color::black);
+    Brain.Screen.setPenColor(vex::color::black);
+    Brain.Screen.drawRectangle(360, 190, 120, 50);
+    Brain.Screen.setPenColor(selected_color == BLUE ? vex::color::blue : vex::color::red); 
+    Brain.Screen.printAt(360, 210, (selected_color == BLUE ? "Color: Blue" : "Color: Red"));
     Brain.Screen.setPenColor(vex::color::white); 
     Brain.Screen.printAt(400, 230, autonNames[selected_auton].c_str());
 
