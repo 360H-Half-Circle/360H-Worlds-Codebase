@@ -1005,15 +1005,15 @@ void right4(){
   
   //driveToHeading(10, -90, 700, true, 10);
   driveToHeading(15, -90, 500, true, 11);
-// resetPositionFront();
-resetPositionRight();
-driveToHeading(-4, -160, 2000, false, 10);
-wing.set(false);
-driveToHeading(-19, -88, 2000, true, 10);
-turnToAngle(-100,500,true,10);
-left_chassis.setStopping(brake);
-right_chassis.setStopping(brake);
-}
+  // resetPositionFront();
+  resetPositionRight();
+  driveToHeading(-4, -160, 2000, false, 10);
+  wing.set(false);
+  driveToHeading(-19, -88, 2000, true, 10);
+  turnToAngle(-100,500,true,10);
+  left_chassis.setStopping(brake);
+  right_chassis.setStopping(brake);
+  }
 
 void mid_awp(){
   inertial_sensor.setRotation(0, deg);
@@ -1040,10 +1040,15 @@ void mid_awp(){
 
   driveChassis(5, 5);
   // driveDistanceSensor(13.5, front_sensor, 1000, 7, 1, -1);
-  matchloadUntilOppositeColor(2000);
+  matchloadUntilOppositeColor(2000, 1000);
   resetPositionFront();
   resetPositionLeft();
-  vex::wait(10, msec);
+  vex::task([] {
+    stopIntake();
+    vex::wait(250, msec);
+    storeIntake();
+    return 0;
+  });
 
   boomerang(-25, -50.5, -1, -88, 0.5, 1500, false, 9, false);
 
@@ -1089,7 +1094,7 @@ void mid_awp(){
 
   driveTo(20, 1000, false, 12);
   driveChassis(5,5);
-  matchloadUntilOppositeColor(2000);
+  matchloadUntilOppositeColor(2000, 1000);
   resetPositionFront();
   resetPositionRight();
 
