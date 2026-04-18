@@ -102,12 +102,12 @@ void storeIntake(){
     left_intake.spin(forward, 12, voltageUnits::volt);
     right_intake.spin(forward, 12, voltageUnits::volt);
     middleGoal.set(false);
-    hood.set(true);
+    hood.set(false);
 }
 
 int getSeenBlockColor(optical sensor = color_sort_optical) {
     int hue = sensor.hue();
-    if (hue > 170 && hue < 245) {
+    if (hue > 170 && hue < 300) {
         return BLUE;
     } else if ((hue > 355 && hue < 360) || (hue < 25)) {
         return RED;
@@ -116,19 +116,36 @@ int getSeenBlockColor(optical sensor = color_sort_optical) {
     }
 }
 
-void matchloadUntilOppositeColor(int max_time) {
+void matchloadUntilOppositeColor(int max_time, int min_time) {
     storeIntake();
     int startTime = vex::timer::system();
+
+    bool detectedOurColor = false;
+    int detectionTime = -1;
+
+    matchloader_optical.objectDetectThreshold(30);
 
     while (vex::timer::system() - startTime < max_time) {
         vex::wait(5, msec);
         int seenColor = getSeenBlockColor(matchloader_optical);
+
+        if (seenColor == selected_color) std::cout << (matchloader_optical.isNearObject() ? "t" : "f") << std::endl;
+
+        if (seenColor == selected_color && matchloader_optical.isNearObject()) {
+            detectedOurColor = true;
+            detectionTime = vex::timer::system();
+        }
+        if (!detectedOurColor) continue;
+        if (detectionTime != -1) {
+            if (vex::timer::system() - detectionTime < min_time) continue;
+        }
         
-        if (seenColor == BLUE && selected_color == RED && matchloader_optical.isNearObject()) {
-            break;
-        } else if (seenColor == RED && selected_color == BLUE && matchloader_optical.isNearObject()) {
+        std::cout << (seenColor == BLUE ? "b" : "r") << std::endl;
+        if (selected_color == BLUE && seenColor == RED && matchloader_optical.isNearObject()) {
+            std::cout << "detected red" << std::endl;
             break;
         }
+        if (selected_color == RED && seenColor == BLUE && matchloader_optical.isNearObject()) break;
     }
 }
 

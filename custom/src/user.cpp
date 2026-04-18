@@ -19,12 +19,12 @@ std::string autonNames[] = {
 
 int selected_auton = 0;
 int selectedPage = 0;
-std::vector<std::vector<Button>> pages;
-std::vector<Button> buttons;
+std::vector<std::vector<Button>> pages = {};
+std::vector<Button> buttons = {};
 
 void userInterfaceTask() {
   for (Button& b : pages[selectedPage]) b.draw();
-
+  
   while (true) {
     for (Button& b : pages[selectedPage]) {
       if (b.isPressed()) {
@@ -53,10 +53,10 @@ vex::thread* antijam = nullptr;
 vex::thread* colorsort = nullptr;
 vex::thread* buttonPress = nullptr;
 void taskHandler(bool driver){
-  antijam = new vex::thread(antiJamTask);
-  colorsort = new vex::thread(colorSortTask);
-  odom = new vex::thread(trackNoOdomWheel);
-  // buttonPress = new vex::thread(userInterfaceTask);
+  if (!antijam) antijam = new vex::thread(antiJamTask);
+  if (!colorsort) colorsort = new vex::thread(colorSortTask);
+  if (!odom) odom = new vex::thread(trackNoOdomWheel);
+  if (!buttonPress) buttonPress = new vex::thread(userInterfaceTask);
   if(!driver && odom == nullptr) { 
   } else if (driver && odom != nullptr) {
     odom->interrupt();
@@ -178,14 +178,12 @@ float curve(float input) {
 float lastLongGoalTime = 0;
 
 void runDriver() {
-  // auton();
   stopChassis(coast);
   heading_correction = false;
   bool downPressed;
   bool bPressed;
   bool upPressed = false;
-  taskHandler(false);
-  Brain.Screen.clearScreen();
+  // taskHandler(false);
   matchloader.set(false);
   auto_started = false;
   color_sort.set(false);
@@ -193,7 +191,6 @@ void runDriver() {
   activeOpticals();
 
   while (true) {
-    Brain.Screen.clearScreen(black);
     // [-100, 100] for controller stick axis values
     ch1 = controller_1.Axis1.value();
     ch2 = controller_1.Axis2.value();
@@ -319,11 +316,11 @@ void runPreAutonomous() {
   }
 
   activeOpticals();
+  autoSelector();
 
-  controller_1.rumble("..--");
   odom = nullptr;
   resetChassis();
   taskHandler(false);
 
-  autoSelector();
+  controller_1.rumble("..--");
 }

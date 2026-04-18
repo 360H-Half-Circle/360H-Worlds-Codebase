@@ -177,7 +177,7 @@ void scaleToMax(double& left_output, double& right_output, double max_output) {
 // MAIN DRIVE AND TURN FUNCTIONS
 // ============================================================================
 
-void driveDistanceSensor(double target_distance, distance sensor, int max_time, double max_output) {
+void driveDistanceSensor(double target_distance, distance sensor, int max_time, double max_output, int earlyExit, int dir) {
   PID pid = PID(0.5, 0, 1.5);
   pid.setTarget(target_distance);
   pid.setIntegralMax(0);
@@ -208,6 +208,9 @@ void driveDistanceSensor(double target_distance, distance sensor, int max_time, 
     output = pid.update(current_distance);
     scaleToMax(output, output, max_output);
 
+    double error = current_distance - target_distance;
+    if (abs(error) < earlyExit) break;
+
     // 2. Calculate Heading Correction (Steering)
     // We use getRotation or heading; ensure you handle the -180 to 180 wrap if necessary
     double heading_error = targetHeading - getInertialHeading();
@@ -220,7 +223,7 @@ void driveDistanceSensor(double target_distance, distance sensor, int max_time, 
 
     // 3. Combine outputs
     // Left = Drive + Steer, Right = Drive - Steer
-    driveChassis(output + steer_output, output - steer_output);
+    driveChassis(dir * (output + steer_output), dir * (output - steer_output));
   }
   stopChassis(vex::hold);
   logger.info("Distance arrived: %.2f inches", sensor.objectDistance(distanceUnits::in));
@@ -249,7 +252,7 @@ void turnToAngle(double turn_angle, double time_limit_msec, bool exit, double ma
   pid.setSmallBigErrorDuration(50, 250);
   pid.setDerivativeTolerance(threshold * 4.5);
 
-  Brain.Screen.clearScreen(black);
+  // Brain.Screen.clearScreen(black);
 
   // PID loop for turning
   double start_time = Brain.timer(msec);
@@ -300,7 +303,7 @@ void turnToAngle(double turn_angle, double time_limit_msec, bool exit, double ma
   logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
   correct_angle = turn_angle;
   is_turning = false;
-  Brain.Screen.clearScreen(red);
+  // Brain.Screen.clearScreen(red);
 }
 /*
  * Drives the robot a specified distance (in inches) using PID control.
@@ -359,7 +362,7 @@ void driveTo(double distance_in, double time_limit_msec, bool exit, double max_o
   double start_time = Brain.timer(msec);
   double left_output = 0, right_output = 0, correction_output = 0;
   double current_distance = 0, current_angle = 0;
-  Brain.Screen.setPenColor(black);
+  // Brain.Screen.setPenColor(black);
   // Main PID loop for driving straight
   while (((!pid_distance.targetArrived()) && Brain.timer(msec) - start_time <= time_limit_msec && exit) || (exit == false && current_distance < distance_in && Brain.timer(msec) - start_time <= time_limit_msec)) {
     // Calculate current distance and heading
@@ -403,7 +406,7 @@ void driveTo(double distance_in, double time_limit_msec, bool exit, double max_o
     wait(10, msec);
   }
   logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
-  Brain.Screen.clearScreen(red);
+  // Brain.Screen.clearScreen(red);
   if(exit) {
     prev_left_output = 0;
     prev_right_output = 0;
@@ -462,7 +465,7 @@ void driveToHeading(double distance_in, double targetHeading, double time_limit_
   double start_time = Brain.timer(msec);
   double left_output = 0, right_output = 0, correction_output = 0;
   double current_distance = 0, current_angle = 0;
-  Brain.Screen.setPenColor(black);
+  // Brain.Screen.setPenColor(black);
   // Main PID loop for driving straight
   while (((!pid_distance.targetArrived()) && Brain.timer(msec) - start_time <= time_limit_msec && exit) || (exit == false && current_distance < distance_in && Brain.timer(msec) - start_time <= time_limit_msec)) {
     // Calculate current distance and heading
@@ -506,7 +509,7 @@ void driveToHeading(double distance_in, double targetHeading, double time_limit_
     wait(10, msec);
   }
   logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
-  Brain.Screen.clearScreen(red);
+  // Brain.Screen.clearScreen(red);
   if(exit) {
     prev_left_output = 0;
     prev_right_output = 0;
@@ -596,7 +599,7 @@ void curveCircle(double result_angle_deg, double center_radius, double time_limi
   double start_time = Brain.timer(msec);
   double left_output = 0, right_output = 0, correction_output = 0;
   double current_right = 0, current_left = 0;
-  Brain.Screen.setPenColor(black);
+  // Brain.Screen.setPenColor(black);
   // Main control loop for each curve/exit configuration
   if (curve_direction == -1 && exit == true) {
     // Left curve, stop at end
@@ -696,7 +699,7 @@ void curveCircle(double result_angle_deg, double center_radius, double time_limi
     }
   }
   logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
-  Brain.Screen.clearScreen(red);
+  // Brain.Screen.clearScreen(red);
   // Stop the chassis if required
   if(exit == true) {
     stopChassis(vex::brakeType::hold);
@@ -725,17 +728,17 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
   pid.setTarget(swing_angle);                 // Set PID target
   pid.setIntegralMax(0);  
   pid.setIntegralRange(5);
-  Brain.Screen.setPenColor(black);
+  // Brain.Screen.setPenColor(black);
   pid.setSmallBigErrorTolerance(threshold, threshold * 3);
   pid.setSmallBigErrorDuration(50, 50);
   pid.setDerivativeTolerance(threshold * 4.5);
 
   // Draw the baseline for visualization
   double draw_amplifier = 230 / fabs(swing_angle);
-  Brain.Screen.clearScreen(black);
-  Brain.Screen.setPenColor(green);
-  Brain.Screen.drawLine(0, fabs(swing_angle) * draw_amplifier, 600, fabs(swing_angle) * draw_amplifier);
-  Brain.Screen.setPenColor(red);
+  // Brain.Screen.clearScreen(black);
+  // Brain.Screen.setPenColor(green);
+  // Brain.Screen.drawLine(0, fabs(swing_angle) * draw_amplifier, 600, fabs(swing_angle) * draw_amplifier);
+  // Brain.Screen.setPenColor(red);
 
   // Start the PID loop
   double start_time = Brain.timer(msec);
@@ -764,9 +767,9 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      Brain.Screen.drawLine(
-          index * 3, fabs(previous_heading) * draw_amplifier, 
-          (index + 1) * 3, fabs(current_heading * draw_amplifier));
+      // Brain.Screen.drawLine(
+          // index * 3, fabs(previous_heading) * draw_amplifier, 
+          // (index + 1) * 3, fabs(current_heading * draw_amplifier));
       index++;
       previous_heading = current_heading;
 
@@ -786,9 +789,9 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      Brain.Screen.drawLine(
-          index * 3, fabs(previous_heading) * draw_amplifier, 
-          (index + 1) * 3, fabs(current_heading * draw_amplifier));
+      // Brain.Screen.drawLine(
+      //     index * 3, fabs(previous_heading) * draw_amplifier, 
+      //     (index + 1) * 3, fabs(current_heading * draw_amplifier));
       index++;
       previous_heading = current_heading;
 
@@ -808,9 +811,9 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      Brain.Screen.drawLine(
-          index * 3, fabs(previous_heading) * draw_amplifier, 
-          (index + 1) * 3, fabs(current_heading * draw_amplifier));
+      // Brain.Screen.drawLine(
+          // index * 3, fabs(previous_heading) * draw_amplifier, 
+          // (index + 1) * 3, fabs(current_heading * draw_amplifier));
       index++;
       previous_heading = current_heading;
 
@@ -830,9 +833,9 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      Brain.Screen.drawLine(
-          index * 3, fabs(previous_heading) * draw_amplifier, 
-          (index + 1) * 3, fabs(current_heading * draw_amplifier));
+      // Brain.Screen.drawLine(
+          // index * 3, fabs(previous_heading) * draw_amplifier, 
+          // (index + 1) * 3, fabs(current_heading * draw_amplifier));
       index++;
       previous_heading = current_heading;
 
@@ -852,9 +855,9 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
     output = pid.update(current_heading);
 
     // Draw heading trace
-    Brain.Screen.drawLine(
-        index * 3, fabs(previous_heading) * draw_amplifier, 
-        (index + 1) * 3, fabs(current_heading * draw_amplifier));
+    // Brain.Screen.drawLine(
+        // index * 3, fabs(previous_heading) * draw_amplifier, 
+        // (index + 1) * 3, fabs(current_heading * draw_amplifier));
     index++;
     previous_heading = current_heading;
 
@@ -884,7 +887,7 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
     wait(10, msec);
   }
   logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
-  Brain.Screen.clearScreen(red);
+  // Brain.Screen.clearScreen(red);
   if(exit == true) {
     stopChassis(vex::hold); // Stop chassis at end if required
   }
@@ -1196,11 +1199,11 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
 
   // Draw the baseline for visualization
   double draw_amplifier = 230 / fabs(turn_angle);
-  Brain.Screen.clearScreen(black);
-  Brain.Screen.setPenColor(green);
-  Brain.Screen.drawLine(0, fabs(turn_angle) * draw_amplifier, 
-                        600, fabs(turn_angle) * draw_amplifier);
-  Brain.Screen.setPenColor(red);
+  // Brain.Screen.clearScreen(black);
+  // Brain.Screen.setPenColor(green);
+  // Brain.Screen.drawLine(0, fabs(turn_angle) * draw_amplifier, 
+                        // 600, fabs(turn_angle) * draw_amplifier);
+  // Brain.Screen.setPenColor(red);
 
   // Start the PID loop
   double start_time = Brain.timer(msec);
@@ -1215,9 +1218,9 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
     output = pid.update(current_heading);
 
     // Draw heading trace
-    Brain.Screen.drawLine(
-        index * 3, fabs(previous_heading) * draw_amplifier, 
-        (index + 1) * 3, fabs(current_heading * draw_amplifier));
+    // Brain.Screen.drawLine(
+        // index * 3, fabs(previous_heading) * draw_amplifier, 
+        // (index + 1) * 3, fabs(current_heading * draw_amplifier));
     index++;
     previous_heading = current_heading;
 
@@ -1240,7 +1243,7 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
  * - max_output: Maximum voltage output to motors.
  * - overturn: If true, allows overturning for sharp turns.
  */
-void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit, double max_output, bool overturn) {
+void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit, double max_output, bool overturn, double exittolerance) {
   stopChassis(vex::brakeType::coast); // Stop chassis before moving
   is_turning = true;                  // Set turning state
   double threshold = 0.8;
@@ -1285,13 +1288,13 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
   pid_heading.setSmallBigErrorDuration(0, 0);
   pid_heading.setDerivativeTolerance(0);
   pid_heading.setArrive(false);
-  Brain.Screen.clearScreen(black);
+  // Brain.Screen.clearScreen(black);
   // Reset the chassis
   double start_time = Brain.timer(msec);
   double left_output = 0, right_output = 0, correction_output = 0, prev_left_output = 0, prev_right_output = 0;
-  double exittolerance = 1;
+  // double exittolerance = 1;
   bool perpendicular_line = false, prev_perpendicular_line = true;
-  Brain.Screen.setPenColor(black);
+  // Brain.Screen.setPenColor(black);
   double current_angle = 0, overturn_value = 0;
   bool ch = true;
 
@@ -1363,7 +1366,7 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
     driveChassis(left_output, right_output); // Apply output to chassis
     wait(10, msec);
   }
-  Brain.Screen.clearScreen(red);
+  // Brain.Screen.clearScreen(red);
   if(exit == true) {
     prev_left_output = 0;
     prev_right_output = 0;
@@ -1402,7 +1405,7 @@ void moveToPointChain(double x, double y, int dir, double exit_dist, double time
   pid_heading.setDerivativeTolerance(0);
   pid_heading.setArrive(false);
 
-  Brain.Screen.clearScreen(black);
+  // Brain.Screen.clearScreen(black);
 
   // Reset the chassis
   double start_time = Brain.timer(msec);
@@ -1467,7 +1470,7 @@ void moveToPointChain(double x, double y, int dir, double exit_dist, double time
     wait(10, msec);
   }
   logger.info("end x: %.2f, y: %.2f, theta: %.2f", x_pos, y_pos, normalizeTarget(getInertialHeading()));
-  Brain.Screen.clearScreen(red);
+  // Brain.Screen.clearScreen(red);
   stopChassis(vex::coast);
   correct_angle = getInertialHeading(); // Update global heading
   is_turning = false;                   // Reset turning state
@@ -1745,7 +1748,7 @@ void resetPositionWithSensor(vex::distance& sensor, double sensor_offset, double
   
   // Avoid division by zero or very small values (when nearly parallel to wall)
   if (fabs(cosAngle) < 0.01) {
-      Brain.Screen.print("Sensor nearly parallel to wall, angle: %.2f", angleToWall);
+      // Brain.Screen.print("Sensor nearly parallel to wall, angle: %.2f", angleToWall);
       return;
   }
   
