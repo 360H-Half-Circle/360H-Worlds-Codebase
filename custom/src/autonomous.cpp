@@ -1016,6 +1016,8 @@ void right4(){
   }
 
 void mid_awp(){
+  double start_time = vex::timer::system();
+
   inertial_sensor.setRotation(0, deg);
 
   storeIntake();
@@ -1031,7 +1033,7 @@ void mid_awp(){
     return 0;
   });
 
-  driveDistanceSensor(26, back_sensor, 1200, 10);
+  driveDistanceSensor(24, back_sensor, 1200, 10);
   vex::wait(100, msec);
   
   resetPositionBack();
@@ -1039,33 +1041,23 @@ void mid_awp(){
   smooth_turn(-90, 700, 12);
 
   driveChassis(5, 5);
-  // driveDistanceSensor(13.5, front_sensor, 1000, 7, 1, -1);
-  matchloadUntilOppositeColor(2000, 1000);
+  matchloadUntilOppositeColor(2000, 200);
   resetPositionFront();
   resetPositionLeft();
-  vex::task([] {
-    stopIntake();
-    vex::wait(250, msec);
-    storeIntake();
-    return 0;
-  });
 
-  boomerang(-25, -50.5, -1, -88, 0.5, 1500, false, 9, false);
+  boomerang(-30, -50, -1, -88, 0.5, 1000, false, 9, false);
 
   driveChassis(-4,-4);
   scoreUntilFinished(1000);
   matchloader.set(false);
-  driveChassis(3,3);
-  vex::wait(100, msec);
   resetPositionFront();
   resetPositionLeft();
 
   smooth_turn(0, 600, 12);
 
   // y_pos = -40;
-  // x_pos = -26;
+  x_pos = -26;
   resetPositionBack();
-  resetPositionLeft();
   storeIntake();
 
   vex::task([]() {
@@ -1076,14 +1068,14 @@ void mid_awp(){
   moveToPoint(-22, 17, 1, 4000, true, 9, false);
 
   smooth_turn(315, 300, 12);
-  moveToPoint(-40, 38, 1, 2000, true, 10.5, false, 3);
-  // boomerang(-45, 37, 1, -90, 0.2, 2000, false, 12, false);
+  moveToPoint(-40, 34, 1, 2000, true, 10.5, false, 3);
 
   smooth_turn(-90, 600, 12);
+  vex::wait(200, msec);
   resetPositionFront();
   resetPositionRight();
 
-  boomerang(-22, 49, -1, -89, 0.6, 600, false, 9, false);
+  boomerang(-30, 49, -1, -89, 0.6, 600, false, 9, false);
   driveChassis(-6, -6);
   matchloader.set(true);
   scoreUntilFinished(1000);
@@ -1093,20 +1085,33 @@ void mid_awp(){
   resetPositionRight();
 
   driveTo(20, 1000, false, 12);
-  driveChassis(5,5);
-  matchloadUntilOppositeColor(2000, 1000);
+  driveChassis(4,4);
+  matchloadUntilOppositeColor(2000, 200);
   resetPositionFront();
   resetPositionRight();
-
-    // moveToPoint(-50, 48, 1,500, false, 10, false);
   
   smooth_turn(-35, 300, 12);
+  stopIntake();
   
-  boomerang(-19, 11.15, -1, -42, 0.6, 1400, true, 11, false);
+  vex::task([] {
+    vex::wait(300, msec);
+    matchloader.set(false);
+    vex::wait(300, msec);
+    storeIntake();
+    return 0;
+  });
+  boomerang(-17, 11.15, -1, -42, 0.6, 1400, true, 11, false);
   driveChassis(-2,-2);
   vex::wait(200,msec);
   scoreMiddleGoal(2);
   vex::wait(1000,msec);
+
+  double elapsed = vex::timer::system() - start_time;
+
+  std::cout << elapsed << std::endl;
+
+  if (elapsed > 14000) return;
+
   driveTo(10,1000,true,11);
   midDescore.set(true);
   middleGoal.set(true);

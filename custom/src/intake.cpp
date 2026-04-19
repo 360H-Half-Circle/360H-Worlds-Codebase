@@ -12,7 +12,7 @@
 #define BLUE 1
 #define RED 2
 
-int selected_color = BLUE;
+int selected_color = RED;
 
 double left_intakeSpeed = 0;
 double right_intakeSpeed = 0;
@@ -127,13 +127,15 @@ void matchloadUntilOppositeColor(int max_time, int min_time) {
 
     while (vex::timer::system() - startTime < max_time) {
         vex::wait(5, msec);
+        if (front_sensor.objectDistance(vex::mm) < 370) driveChassis(6, 6);
+
         int seenColor = getSeenBlockColor(matchloader_optical);
 
         if (seenColor == selected_color) std::cout << (matchloader_optical.isNearObject() ? "t" : "f") << std::endl;
 
         if (seenColor == selected_color && matchloader_optical.isNearObject()) {
             detectedOurColor = true;
-            detectionTime = vex::timer::system();
+            if (detectionTime == -1) detectionTime = vex::timer::system();
         }
         if (!detectedOurColor) continue;
         if (detectionTime != -1) {

@@ -17,7 +17,7 @@ std::string autonNames[] = {
   "Blue SWP"
 };
 
-int selected_auton = 0;
+int selected_auton = 1;
 int selectedPage = 0;
 std::vector<std::vector<Button>> pages = {};
 std::vector<Button> buttons = {};
@@ -141,7 +141,19 @@ void autoSelector() {
 void runAutonomous() {
   activeOpticals();
   auto_started = true;
-  auton();
+  
+  switch (selected_auton) {
+    // RED SWP
+    case 0:
+      selected_color = RED;
+      mid_awp();
+      break;
+    // BLUE SWP
+    case 1:
+      selected_color = BLUE;
+      mid_awp();
+      break;
+  }
 }
 
 // controller_1 input variables (snake_case)
