@@ -141,6 +141,8 @@ void autoSelector() {
 void runAutonomous() {
   activeOpticals();
   auto_started = true;
+  auton();
+  return;
   
   switch (selected_auton) {
     // RED SWP
