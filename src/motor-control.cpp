@@ -1370,8 +1370,11 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
     }
     prev_perpendicular_line = perpendicular_line;
 
+    double abc = 8;
+    if (exittolerance > 5) abc = 15;
+
     // Only apply heading correction if far from target
-    if(hypot(x - x_pos, y - y_pos) > 8 && ch == true) {
+    if(hypot(x - x_pos, y - y_pos) > abc && ch == true) {
       correction_output = pid_heading.update(current_angle);
     } else {
       correction_output = 0;

@@ -23,7 +23,7 @@ std::string autonNames[] = {
   "BL 9Hood"
 };
 
-int selected_auton = 4;
+int selected_auton = 2;
 int selectedPage = 0;
 std::vector<std::vector<Button>> pages = {};
 std::vector<Button> buttons = {};
@@ -185,48 +185,38 @@ void autoSelector() {
 void runAutonomous() {
   activeOpticals();
   auto_started = true;
-  auton();
-  return;
   
   switch (selected_auton) {
     // RED SWP
     case 0:
-      selected_color = RED;
       mid_awp();
       break;
     // BLUE SWP
     case 1:
-      selected_color = BLUE;
       mid_awp();
       break;
     // RL 9SPLIT
     case 2:
-      selected_color = RED;
       nineLeftSplit();
       break;
     // BL 9SPLIT
     case 3:
-      selected_color = BLUE;
       nineLeftSplit();
       break;
     // RL 9SPLIT
     case 4:
-      selected_color = RED;
       nineLeftAdapt();
       break;
     // BL 9SPLIT
     case 5:
-      selected_color = BLUE;
       nineLeftAdapt();
       break;
     // RL 9HOOD
     case 6:
-      selected_color = RED;
       nineLeftHood();
       break;
     // BL 9HOOD
     case 7:
-      selected_color = BLUE;
       nineLeftHood();
       break;
   }

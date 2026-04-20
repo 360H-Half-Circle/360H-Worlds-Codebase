@@ -39,7 +39,7 @@ void adaptive9HoodLeft(int state) {
 
   driveToHeading(15, 270, 1000, false);
   smooth_turn(300, 300, 12);
-  moveToPoint(-48, 55, 1, 1200, true, 12);
+  moveToPoint(-46, 55, 1, 1200, true, 12, false, 6);
   smooth_turn(270, 300, 12);
 
   driveChassis(6,6);
@@ -53,8 +53,8 @@ void adaptive9HoodLeft(int state) {
   resetPositionRight();
 
   // GOAL5
-  // moveToPoint(-30, 49, -1, 1000, true, 9);
-  boomerang(-28, 49, -1, 275, 0.1, 1000, true, 11);
+  moveToPoint(-28, 49, -1, 1000, true, 11);
+  // boomerang(-28, 49, -1, 275, 0.1, 1000, true, 11);
 
   driveChassis(-4,-6);
   bool scored = scoreUntilFinished(state == NINE_SPLIT ? 650 : 3000);
@@ -85,7 +85,7 @@ void adaptive9HoodLeft(int state) {
   
   boomerang(-7, 7, -1, -45, 0.6, 1400, true, 9, false);
   scoreMiddleGoal(3.5);
-  vex::wait(600, msec);
+  vex::wait(1500, msec);
   scoreMiddleGoal(5);
   vex::wait(600, msec);
 
