@@ -13,14 +13,22 @@
 #define RED 2
 
 std::string autonNames[] = {
-  "Red SWP",
-  "Blue SWP",
-  "RL 9Split",
-  "BL 9Split",
-  "RL 9Adapt",
-  "BL 9Adapt",
-  "RL 9Hood",
-  "BL 9Hood"
+  "Red SWP", // 0
+  "Blue SWP", // 1
+  "RL 9Split", // 2
+  "BL 9Split", // 3
+  "RL 9Adapt", // 4
+  "BL 9Adapt", // 5
+  "RL 9Hood", // 6
+  "BL 9Hood", // 7
+  "RR 9Split", // 8
+  "BR 9Split", // 9
+  "RR 9Adapt", // 10
+  "BR 9Adapt", // 11
+  "RR 9Hood", // 12
+  "BR 9Hood", // 13
+  "Red LSWP", // 14
+  "Blue LSWP" // 15
 };
 
 int selected_auton = 4;
@@ -98,8 +106,46 @@ void selectAuton(int auton) {
 }
 
 Button home(10, 150, 100, 40, "Home", vex::color::black, [] {
-    selectPage(0);
+  selectPage(0);
+});
+
+void redRightAutos() {
+  Button r9split(10, 20, 100, 50, "RR 9Split", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(8);
   });
+
+  Button r9adapt(10 + 120, 20, 100, 50, "RR 9Adapt", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(10);
+  });
+
+  Button r9hood(10 + 120*2, 20, 100, 50, "RR 9Hood", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(12);
+  });
+
+  pages.push_back({home, r9split, r9adapt, r9hood});
+}
+
+void blueRightAutos() {
+  Button b9split(10, 20, 100, 50, "BR 9Split", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(9);
+  });
+
+  Button b9adapt(10 + 120, 20, 100, 50, "BR 9Adapt", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(11);
+  });
+
+  Button b9hood(10 + 120*2, 20, 100, 50, "BR 9Hood", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(13);
+  });
+
+  pages.push_back({home, b9split, b9adapt, b9hood});
+}
 
 void redLeftAutos() {
   Button r9split(10, 20, 100, 50, "RL 9Split", vex::color(255, 0, 0), [] {
@@ -175,20 +221,30 @@ void autoSelector() {
     selectAuton(1);
   });
 
-  pages.push_back({redLeft, redRight, blueLeft, blueRight, redSWP, blueSWP, color});
+  Button redLowSWP(10 + 120, 20 + 70 * 2, 100, 50, "R LSWP", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(14);
+  });
+
+  Button blueLowSWP(10 + 120*2, 20 + 70 * 2, 100, 50, "B LSWP", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(15);
+  });
+
+  pages.push_back({redLeft, redRight, blueLeft, blueRight, redSWP, blueSWP, redLowSWP, blueLowSWP, color});
   redLeftAutos();
-  pages.push_back({home});
+  redRightAutos();
   blueLeftAutos();
-  pages.push_back({home});
+  blueRightAutos();
 }
 
 void runAutonomous() {
   activeOpticals();
   auto_started = true;
 
-  selected_color = RED;
-  nineRightSplit();
-  return;
+  // selected_color = RED;
+  // nineRightSplit();
+  // return;
   
   switch (selected_auton) {
     // RED SWP
@@ -207,11 +263,11 @@ void runAutonomous() {
     case 3:
       nineLeftSplit();
       break;
-    // RL 9SPLIT
+    // RL 9ADAPT
     case 4:
       nineLeftAdapt();
       break;
-    // BL 9SPLIT
+    // BL 9ADAPT
     case 5:
       nineLeftAdapt();
       break;
@@ -222,6 +278,38 @@ void runAutonomous() {
     // BL 9HOOD
     case 7:
       nineLeftHood();
+      break;
+    // RR 9SPLIT
+    case 8:
+      nineRightSplit();
+      break;
+    // BR 9SPLIT
+    case 9:
+      nineRightSplit();
+      break;
+    // RR 9ADAPT
+    case 10:
+      nineRightAdapt();
+      break;
+    // BR 9ADAPT
+    case 11:
+      nineRightAdapt();
+      break;
+    // RR 9HOOD
+    case 12:
+      nineRightHood();
+      break;
+    // BR 9HOOD
+    case 13:
+      nineRightHood();
+      break;
+    // RED LOW SWP
+    case 14:
+      low_awp();
+      break;
+    // BLUE LOW SWP
+    case 15:
+      low_awp();
       break;
   }
 }
