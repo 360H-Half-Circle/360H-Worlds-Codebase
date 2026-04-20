@@ -5,10 +5,14 @@
 #define NINE_ADAPT 2
 
 void mid_awp();
+void low_awp();
 void mid_descore();
 void adaptive9HoodLeft(int state = NINE_ADAPT);
 void nineLeftHood();
 void nineLeftSplit();
 void nineLeftAdapt();
 void adaptive9HoodRight(int state = NINE_ADAPT);
+void nineRightHood();
+void nineRightSplit();
+void nineRightAdapt();
 void auton();

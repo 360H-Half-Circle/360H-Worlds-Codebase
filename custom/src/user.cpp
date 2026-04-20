@@ -185,6 +185,10 @@ void autoSelector() {
 void runAutonomous() {
   activeOpticals();
   auto_started = true;
+
+  selected_color = RED;
+  low_awp();
+  return;
   
   switch (selected_auton) {
     // RED SWP
@@ -308,7 +312,7 @@ void runDriver() {
       if(SKILLS){
           outtake_skills();
       } else{
-          outtake(8);
+          outtake(10);
       }
   } else{
       stopIntake();
