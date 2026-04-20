@@ -187,7 +187,7 @@ void runAutonomous() {
   auto_started = true;
 
   selected_color = RED;
-  low_awp();
+  nineRightSplit();
   return;
   
   switch (selected_auton) {

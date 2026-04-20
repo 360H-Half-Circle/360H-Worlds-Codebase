@@ -31,7 +31,7 @@ void adaptive9HoodRight(int state) {
   boomerang(-8, -50, 1, 150, 0.5, 1000, true, 12);
   
   driveTo(5, 500, true);
-  driveTo(-5, 500, true);
+  driveTo(-8, 500, true);
   smooth_turn(270, 500, 12);
   
   resetPositionLeft();
@@ -42,7 +42,7 @@ void adaptive9HoodRight(int state) {
   driveToHeading(10, 270, 1000, false);
   resetPositionFront();
   smooth_turn(210, 300, 12);
-  moveToPoint(-45, -45, 1, 1200, true, 12, false, 6);
+  moveToPoint(-45, -46, 1, 1200, true, 12, false, 6);
   smooth_turn(270, 300, 12);
 
   driveChassis(6,6);
@@ -60,6 +60,7 @@ void adaptive9HoodRight(int state) {
   // boomerang(-28, 49, -1, 275, 0.1, 1000, true, 11);
 
   driveChassis(-6,-4);
+  matchloader.set(false);
   bool scored = scoreUntilFinished(state == NINE_SPLIT ? 650 : 3000);
   stopChassis(vex::coast);
  
@@ -69,4 +70,40 @@ void adaptive9HoodRight(int state) {
     right_chassis.setStopping(vex::brake);
     return;
   } 
+
+  stopIntake();
+  resetPositionFront();
+  resetPositionLeft();
+
+  smooth_turn(0, 600, 12);
+
+  hood.set(true);
+
+  resetPositionBack();
+  resetPositionLeft();
+  storeIntake();
+
+  colorSortEnabled = false;
+  vex::task outtakeTask([] {
+    bool distanceSeen = false;
+    while (true) {
+      if (color_sort_optical.isNearObject() && getSeenBlockColor(color_sort_optical) == selected_color) break;
+      if (color_sort_distance.isObjectDetected()) distanceSeen = true;
+      outtake(distanceSeen ? 6 : 12, false);
+
+      vex::wait(5, msec);
+    }
+    stopIntake();
+    return 0;
+  });
+  
+  boomerang(-6, -4, 1, 45, 0.6, 1400, true, 12, false);
+  matchloader.set(true);
+
+  outtakeTask.stop();
+  driveChassis(2, 2);
+  outtake(5);
+  vex::wait(1000,msec);
+
+  colorSortEnabled = true;
 }
