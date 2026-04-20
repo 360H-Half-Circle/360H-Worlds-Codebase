@@ -13,6 +13,7 @@ void driveChassis(double left_power, double right_power);
 extern Logger logger;
 double getInertialHeading(bool normalize = false);
 double normalizeTarget(double angle);
+void smooth_turn(double p_target, double time, int speed);
 void driveDistanceSensor(double target_distance, distance sensor, int max_time, double max_output = 5, int earlyExit = 0, int dir = 1);
 void driveToHeading(double distance_in, double targetHeading, double time_limit_msec, bool exit = true, double max_output = 12);
 void turnToAngle(double turn_angle, double time_limit_msec, bool exit = true, double max_output = 12);

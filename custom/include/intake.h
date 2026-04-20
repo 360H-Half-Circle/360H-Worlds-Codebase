@@ -16,6 +16,7 @@ extern void colorSortTask();
 extern void manualIntake(double speed, double hoodSpd);
 extern void matchloadUntilOppositeColor(int max_time = 1000, int min_time = 200);
 extern bool scoreUntilFinished(int max_time = 1000);
+extern bool scoreUntilCSOptical(int max_time = 1000);
 extern bool isRed;
 extern bool rejectBall;
 extern bool colorSortEnabled;

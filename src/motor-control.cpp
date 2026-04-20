@@ -177,6 +177,62 @@ void scaleToMax(double& left_output, double& right_output, double max_output) {
 // MAIN DRIVE AND TURN FUNCTIONS
 // ============================================================================
 
+// IMPORTANT: Remember to add respective function declarations to custom/include/autonomous.h
+// Call these functions from custom/include/user.cpp
+// Format: returnType functionName() { code }
+std::vector<std::vector<double>> scaling = {
+  {0, 0},
+  {2.5, 0.09400453473},
+  {7.5, 0.2022555992},
+  {12.5, 0.2646745481},
+  {17.5, 0.3548182873},
+  {22.5, 0.3951412327},
+  {27.5, 0.4499251424},
+  {42.5, 0.5630226236},
+  {57.5, 0.6381967848},
+  {72.5, 0.6967510482},
+  {87.5, 0.7629670943},
+  {102.5, 0.7982267571},
+  {117.5, 0.8649159207},
+  {132.5, 0.8999937274},
+  {147.5, 0.9429511551},
+  {162.5, 0.976136005},
+  {177.5, 1},
+};
+
+double get_scale(double target) {
+  // Find a point that is larger than then target
+  double initial_error = target - normalizeTarget(getInertialHeading());
+  initial_error = fabs(initial_error);
+  int i = 0;
+  for (auto j : scaling) {
+    if (j[0] >= fabs(initial_error)) 
+    break;
+    i++;
+  }
+
+  // If target is equal to or larger than our largest tested point, return 1.0
+  if (i == scaling.size())
+  return 1.0;
+  // If target is equal to or smaller than our smallest tested point, return the smallest conversion
+  else if (initial_error == scaling[i][0])
+  return scaling[i][1];
+
+  // Draw lines between each point
+  double m = (scaling[i][1] - scaling[i - 1][1]) / (scaling[i][0] - scaling[i - 1][0]);// (y2-y1) / (x2-x1)
+  double b = scaling[i][1] - (m * scaling[i][0]);// b = y - mx
+  double y = (m * initial_error) + b;// y = mx + b
+
+  return y;
+}
+
+void smooth_turn(double p_target, double time, int speed) {
+  turnPID = PID(turn_kp, turn_ki, turn_kd);
+  double conversion = get_scale(p_target);
+  turnPID = PID(turn_kp * conversion, turn_ki * conversion, turn_kd * conversion);
+  turnToAngle(p_target, time, true, speed);
+}
+
 void driveDistanceSensor(double target_distance, distance sensor, int max_time, double max_output, int earlyExit, int dir) {
   PID pid = PID(0.5, 0, 1.5);
   pid.setTarget(target_distance);

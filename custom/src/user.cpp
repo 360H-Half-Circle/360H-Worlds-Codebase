@@ -14,10 +14,16 @@
 
 std::string autonNames[] = {
   "Red SWP",
-  "Blue SWP"
+  "Blue SWP",
+  "RL 9Split",
+  "BL 9Split",
+  "RL 9Adapt",
+  "BL 9Adapt",
+  "RL 9Hood",
+  "BL 9Hood"
 };
 
-int selected_auton = 1;
+int selected_auton = 4;
 int selectedPage = 0;
 std::vector<std::vector<Button>> pages = {};
 std::vector<Button> buttons = {};
@@ -89,14 +95,56 @@ void selectPage(int page) {
 
 void selectAuton(int auton) {
   selected_auton = auton;
-  // Brain.Screen.setCursor(0, 200);
-  // Brain.Screen.clearScreen();
-  // for (Button b : pages[selectedPage]) {
-  //   b.draw();
-  // }
+}
+
+Button home(10, 150, 100, 40, "Home", vex::color::black, [] {
+    selectPage(0);
+  });
+
+void redLeftAutos() {
+  Button r9split(10, 20, 100, 50, "RL 9Split", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(2);
+  });
+
+  Button r9adapt(10 + 120, 20, 100, 50, "RL 9Adapt", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(4);
+  });
+
+  Button r9hood(10 + 120*2, 20, 100, 50, "RL 9Hood", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(6);
+  });
+
+  pages.push_back({home, r9split, r9adapt, r9hood});
+}
+
+void blueLeftAutos() {
+  Button b9split(10, 20, 100, 50, "BL 9Split", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(3);
+  });
+
+  Button b9adapt(10 + 120, 20, 100, 50, "BL 9Adapt", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(5);
+  });
+
+  Button b9hood(10 + 120*2, 20, 100, 50, "BL 9Hood", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(7);
+  });
+
+  pages.push_back({home, b9split, b9adapt, b9hood});
 }
 
 void autoSelector() {
+  Button color(10, 20 + 70, 100, 50, "Color", vex::color(0, 0, 0), [] {
+    if (selected_color == RED) selected_color = BLUE;
+    else if (selected_color == BLUE) selected_color = RED;
+  });
+
   Button redLeft(10, 20, 100, 50, "R Left", vex::color(255, 0, 0), [] {
     selected_color = RED;
     selectPage(1);
@@ -127,14 +175,10 @@ void autoSelector() {
     selectAuton(1);
   });
 
-  Button home(10, 150, 100, 40, "Home", vex::color::black, [] {
-    selectPage(0);
-  });
-
-  pages.push_back({redLeft, redRight, blueLeft, blueRight, redSWP, blueSWP});
+  pages.push_back({redLeft, redRight, blueLeft, blueRight, redSWP, blueSWP, color});
+  redLeftAutos();
   pages.push_back({home});
-  pages.push_back({home});
-  pages.push_back({home});
+  blueLeftAutos();
   pages.push_back({home});
 }
 
@@ -154,6 +198,36 @@ void runAutonomous() {
     case 1:
       selected_color = BLUE;
       mid_awp();
+      break;
+    // RL 9SPLIT
+    case 2:
+      selected_color = RED;
+      nineLeftSplit();
+      break;
+    // BL 9SPLIT
+    case 3:
+      selected_color = BLUE;
+      nineLeftSplit();
+      break;
+    // RL 9SPLIT
+    case 4:
+      selected_color = RED;
+      nineLeftAdapt();
+      break;
+    // BL 9SPLIT
+    case 5:
+      selected_color = BLUE;
+      nineLeftAdapt();
+      break;
+    // RL 9HOOD
+    case 6:
+      selected_color = RED;
+      nineLeftHood();
+      break;
+    // BL 9HOOD
+    case 7:
+      selected_color = BLUE;
+      nineLeftHood();
       break;
   }
 }
