@@ -103,6 +103,7 @@ void storeIntake(){
     right_intake.spin(forward, 12, voltageUnits::volt);
     middleGoal.set(false);
     hood.set(false);
+    intake_lift.set(false);
 }
 
 int getSeenBlockColor(optical sensor = color_sort_optical) {

@@ -39,7 +39,7 @@ void adaptive9HoodLeft(int state) {
 
   driveToHeading(15, 270, 1000, false);
   smooth_turn(300, 300, 12);
-  moveToPoint(-46, 55, 1, 1200, true, 12, false, 6);
+  moveToPoint(-46, 53, 1, 1200, true, 12, false, 6);
   smooth_turn(270, 300, 12);
 
   driveChassis(6,6);

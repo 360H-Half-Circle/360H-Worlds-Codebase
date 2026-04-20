@@ -23,7 +23,7 @@ std::string autonNames[] = {
   "BL 9Hood"
 };
 
-int selected_auton = 2;
+int selected_auton = 4;
 int selectedPage = 0;
 std::vector<std::vector<Button>> pages = {};
 std::vector<Button> buttons = {};
@@ -308,7 +308,7 @@ void runDriver() {
       if(SKILLS){
           outtake_skills();
       } else{
-          outtake();
+          outtake(8);
       }
   } else{
       stopIntake();
