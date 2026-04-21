@@ -6,6 +6,7 @@
 
 void mid_awp();
 void low_awp();
+void right4();
 void mid_descore();
 void adaptive9HoodLeft(int state = NINE_ADAPT);
 void nineLeftHood();

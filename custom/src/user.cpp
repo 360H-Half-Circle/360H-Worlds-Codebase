@@ -231,7 +231,7 @@ void autoSelector() {
     selectAuton(15);
   });
 
-  pages.push_back({redLeft, redRight, blueLeft, blueRight, redSWP, blueSWP, redLowSWP, blueLowSWP, color});
+  pages.push_back({redLeft, redRight  , blueLeft, blueRight, redSWP, blueSWP, redLowSWP, blueLowSWP, color});
   redLeftAutos();
   redRightAutos();
   blueLeftAutos();
@@ -239,9 +239,15 @@ void autoSelector() {
 }
 
 void runAutonomous() {
+  buttonPress->interrupt();
+
   activeOpticals();
   auto_started = true;
 
+  selected_color = BLUE;
+  low_awp();
+  return;
+  
   switch (selected_auton) {
     // RED SWP
     case 0:

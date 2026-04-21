@@ -28,7 +28,7 @@ void adaptive9HoodLeft(int state) {
     matchloader.set(true);
     return 0;
   });
-  boomerang(-24, 45, 1, 15, 0.5, 1000, true, 12);
+  boomerang(-27, 45, 1, 15, 0.5, 1000, true, 12);
   
   driveTo(5, 500, true);
   driveTo(-5, 500, true);
@@ -53,7 +53,7 @@ void adaptive9HoodLeft(int state) {
   resetPositionRight();
 
   // GOAL5
-  moveToPoint(-28, 49, -1, 1000, true, 11);
+  moveToPoint(-28, 48, -1, 1000, true, 11);
   // boomerang(-28, 49, -1, 275, 0.1, 1000, true, 11);
 
   driveChassis(-4,-6);

@@ -28,7 +28,7 @@ void adaptive9HoodRight(int state) {
     matchloader.set(true);
     return 0;
   });
-  boomerang(-8, -50, 1, 150, 0.5, 1000, true, 12);
+  boomerang(-10, -55, 1, 165, 0.5, 1000, true, 12);
   
   driveTo(5, 500, true);
   driveTo(-8, 500, true);
@@ -42,7 +42,7 @@ void adaptive9HoodRight(int state) {
   driveToHeading(10, 270, 1000, false);
   resetPositionFront();
   smooth_turn(210, 300, 12);
-  moveToPoint(-45, -46, 1, 1200, true, 12, false, 6);
+  moveToPoint(-45, -43, 1, 1200, true, 12, false, 6);
   smooth_turn(270, 300, 12);
 
   driveChassis(6,6);
@@ -61,6 +61,7 @@ void adaptive9HoodRight(int state) {
 
   driveChassis(-6,-4);
   matchloader.set(false);
+  colorSortEnabled = false;
   bool scored = scoreUntilFinished(state == NINE_SPLIT ? 650 : 3000);
   stopChassis(vex::coast);
  
@@ -103,7 +104,9 @@ void adaptive9HoodRight(int state) {
   outtakeTask.stop();
   driveChassis(2, 2);
   outtake(5);
-  vex::wait(1000,msec);
+  vex::wait(4000,msec);
 
   colorSortEnabled = true;
+
+  driveTo(-5, 1000, true);
 }
