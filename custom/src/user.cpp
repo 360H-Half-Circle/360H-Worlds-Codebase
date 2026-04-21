@@ -242,10 +242,6 @@ void runAutonomous() {
   activeOpticals();
   auto_started = true;
 
-  color_selected = RED;
-  mid_awp();
-  return;
-  
   switch (selected_auton) {
     // RED SWP
     case 0:
