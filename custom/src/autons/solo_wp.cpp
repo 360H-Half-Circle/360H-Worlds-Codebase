@@ -135,10 +135,11 @@ void low_awp() {
   
   resetPositionBack();
 
-  smooth_turn(-90, 700, 12);
+  smooth_turn(-90, 500, 12);
 
   driveChassis(5, 5);
   matchloadUntilOppositeColor(2000, 200);
+
   resetPositionFront();
   resetPositionRight();
 
@@ -165,11 +166,67 @@ void low_awp() {
   moveToPoint(-24, -17, 1, 4000, true, 9, false);
 
   smooth_turn(225, 300, 12);
-  moveToPoint(-40, -43, 1, 2000, true, 10.5, false, 3);
+  moveToPoint(-45, -42, 1, 2000, true, 10.5, false, 3);
 
   smooth_turn(-90, 600, 12);
   resetPositionFront();
   resetPositionLeft();
+
+  // driveChassis(6,6);
+  // vex::wait(500, msec);
+  // resetPositionFront();
+  // resetPositionLeft();
+
+  // matchloadUntilOppositeColor(1300);
+
+  // resetPositionFront();
+  // resetPositionLeft();
+
+  // // GOAL5
+  // moveToPoint(-28, -50, -1, 1000, true, 11);
+  // // boomerang(-28, 49, -1, 275, 0.1, 1000, true, 11);
+
+  // driveChassis(-6,-4);
+  // matchloader.set(false);
+  // bool scored = scoreUntilFinished(750);
+  // stopChassis(vex::coast);
+
+  // stopIntake();
+  // resetPositionFront();
+  // resetPositionLeft();
+
+  // smooth_turn(0, 600, 12);
+  // vex::wait(300, msec);
+  
+  // hood.set(true);
+
+  // resetPositionBack();
+  // resetPositionLeft();
+  // storeIntake();
+
+  // colorSortEnabled = false;
+  // vex::task outtakeTask([] {
+  //   bool distanceSeen = false;
+  //   while (true) {
+  //     if (color_sort_optical.isNearObject() && getSeenBlockColor(color_sort_optical) == selected_color) break;
+  //     if (color_sort_distance.isObjectDetected()) distanceSeen = true;
+  //     outtake(distanceSeen ? 6 : 12, false);
+
+  //     vex::wait(5, msec);
+  //   }
+  //   stopIntake();
+  //   return 0;
+  // });
+  
+  // boomerang(-2, -8, 1, 45, 0.6, 1400, true, 12, false);
+  // matchloader.set(true);
+
+  // outtakeTask.stop();
+  // driveChassis(2, 2);
+  // outtake(5);
+  // vex::wait(1000,msec);
+
+  // colorSortEnabled = true;
 
   boomerang(-24, -49, -1, -89, 0.6, 500, false, 9, false);
   driveChassis(-6, -6);
@@ -181,7 +238,7 @@ void low_awp() {
   resetPositionLeft();
 
   // driveTo(20, 1000, false, 12);
-  moveToPoint(x_pos - 20, y_pos + 2, 1, 1000, false, 12, false, 4);
+  moveToPoint(x_pos - 20, y_pos + 1, 1, 1000, false, 12, false, 4);
   driveChassis(4,4);
   matchloadUntilOppositeColor(2000, 200);
   resetPositionFront();
@@ -203,7 +260,7 @@ void low_awp() {
     while (true) {
       if (color_sort_optical.isNearObject() && getSeenBlockColor(color_sort_optical) == selected_color) break;
       if (color_sort_distance.isObjectDetected()) distanceSeen = true;
-      outtake(distanceSeen ? 6 : 12, false);
+      outtake(distanceSeen ? 8 : 10, false);
 
       vex::wait(5, msec);
     }

@@ -242,9 +242,9 @@ void runAutonomous() {
   activeOpticals();
   auto_started = true;
 
-  // selected_color = RED;
-  // nineRightSplit();
-  // return;
+  color_selected = RED;
+  mid_awp();
+  return;
   
   switch (selected_auton) {
     // RED SWP
@@ -485,7 +485,7 @@ void runPreAutonomous() {
     wait(10, msec);
   }
 
-  activeOpticals();
+  // activeOpticals();
   autoSelector();
 
   odom = nullptr;
