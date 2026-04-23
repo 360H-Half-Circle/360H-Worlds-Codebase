@@ -46,7 +46,7 @@ rotation horizontal_tracker(PORT21);
 
 // Distance reset sensors
 // Set these to random ports if you are not using distance resets
-distance front_sensor = distance(PORT9);
+distance front_sensor = distance(PORT1);
 distance left_sensor = distance(PORT6);
 distance right_sensor = distance(PORT3);
 distance back_sensor = distance(PORT21);

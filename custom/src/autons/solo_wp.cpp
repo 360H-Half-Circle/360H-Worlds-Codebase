@@ -16,7 +16,7 @@ void mid_awp(){
 
   storeIntake();
 
-  driveTo(6, 1200, true, 10);
+  driveTo(6, 500, true, 10);
   resetPositionLeft();
   resetPositionBack();
 
@@ -27,7 +27,7 @@ void mid_awp(){
     return 0;
   });
 
-  driveDistanceSensor(24, back_sensor, 1200, 10);
+  driveDistanceSensor(22, back_sensor, 1200, 10);
   vex::wait(100, msec);
   
   resetPositionBack();
@@ -39,7 +39,7 @@ void mid_awp(){
   resetPositionFront();
   resetPositionLeft();
 
-  boomerang(-30, -50, -1, -88, 0.5, 1000, false, 9, false);
+  boomerang(-24, -50, -1, -88, 0.5, 1000, false, 9, false);
 
   driveChassis(-4,-4);
   scoreUntilFinished(1000);
@@ -65,11 +65,11 @@ void mid_awp(){
   moveToPoint(-40, 34, 1, 2000, true, 10.5, false, 3);
 
   smooth_turn(-90, 600, 12);
-  vex::wait(200, msec);
+  // vex::wait(200, msec);
   resetPositionFront();
   resetPositionRight();
 
-  boomerang(-30, 49, -1, -89, 0.6, 600, false, 9, false);
+  boomerang(-24, 48, -1, -89, 0.6, 600, false, 9, false);
   driveChassis(-6, -6);
   matchloader.set(true);
   scoreUntilFinished(1000);
@@ -78,7 +78,7 @@ void mid_awp(){
   resetPositionFront();
   resetPositionRight();
 
-  driveTo(20, 1000, false, 12);
+  driveTo(10, 1000, false, 12);
   driveChassis(4,4);
   matchloadUntilOppositeColor(2000, 200);
   resetPositionFront();
@@ -94,7 +94,7 @@ void mid_awp(){
     storeIntake();
     return 0;
   });
-  boomerang(-17, 11.15, -1, -42, 0.6, 1400, true, 11, false);
+  boomerang(-17, 8, -1, -42, 0.6, 1400, true, 11, false);
   driveChassis(-2,-2);
   vex::wait(200,msec);
   scoreMiddleGoal(2);
@@ -104,21 +104,19 @@ void mid_awp(){
 
   std::cout << elapsed << std::endl;
 
-  if (elapsed > 14000) return;
-
-  mid_descore();
+  if (elapsed < 14100) mid_descore(); 
 }
 
 void low_awp() {
   double start_time = vex::timer::system();
 
-  std::cout << "Starting low awp" << std::endl;
+  std::cout << start_time << std::endl;
 
   inertial_sensor.setRotation(180, deg);
 
   storeIntake();
 
-  driveToHeading(6, 180, 1200, true, 10);
+  driveToHeading(6, 180, 500, true, 12);
 
   resetPositionRight();
   resetPositionBack();
@@ -130,20 +128,20 @@ void low_awp() {
     return 0;
   });
 
-  driveDistanceSensor(23, back_sensor, 1200, 10);
+  driveDistanceSensor(21.5, back_sensor, 1200, 10);
   vex::wait(100, msec);
-  
+                
   resetPositionBack();
 
   smooth_turn(-90, 500, 12);
 
   driveChassis(5, 5);
-  matchloadUntilOppositeColor(2000, 200);
+  matchloadUntilOppositeColor(1500, 200);
 
   resetPositionFront();
   resetPositionRight();
 
-  boomerang(-28, 49, -1, -88, 0.5, 1000, false, 9, false);
+  boomerang(-28, 48, -1, -88, 0.5, 1000, false, 9, false);
 
   driveChassis(-4,-4);
   scoreUntilFinished(1000);
@@ -172,62 +170,6 @@ void low_awp() {
   resetPositionFront();
   resetPositionLeft();
 
-  // driveChassis(6,6);
-  // vex::wait(500, msec);
-  // resetPositionFront();
-  // resetPositionLeft();
-
-  // matchloadUntilOppositeColor(1300);
-
-  // resetPositionFront();
-  // resetPositionLeft();
-
-  // // GOAL5
-  // moveToPoint(-28, -50, -1, 1000, true, 11);
-  // // boomerang(-28, 49, -1, 275, 0.1, 1000, true, 11);
-
-  // driveChassis(-6,-4);
-  // matchloader.set(false);
-  // bool scored = scoreUntilFinished(750);
-  // stopChassis(vex::coast);
-
-  // stopIntake();
-  // resetPositionFront();
-  // resetPositionLeft();
-
-  // smooth_turn(0, 600, 12);
-  // vex::wait(300, msec);
-  
-  // hood.set(true);
-
-  // resetPositionBack();
-  // resetPositionLeft();
-  // storeIntake();
-
-  // colorSortEnabled = false;
-  // vex::task outtakeTask([] {
-  //   bool distanceSeen = false;
-  //   while (true) {
-  //     if (color_sort_optical.isNearObject() && getSeenBlockColor(color_sort_optical) == selected_color) break;
-  //     if (color_sort_distance.isObjectDetected()) distanceSeen = true;
-  //     outtake(distanceSeen ? 6 : 12, false);
-
-  //     vex::wait(5, msec);
-  //   }
-  //   stopIntake();
-  //   return 0;
-  // });
-  
-  // boomerang(-2, -8, 1, 45, 0.6, 1400, true, 12, false);
-  // matchloader.set(true);
-
-  // outtakeTask.stop();
-  // driveChassis(2, 2);
-  // outtake(5);
-  // vex::wait(1000,msec);
-
-  // colorSortEnabled = true;
-
   boomerang(-24, -49, -1, -89, 0.6, 500, false, 9, false);
   driveChassis(-6, -6);
   matchloader.set(true);
@@ -238,7 +180,7 @@ void low_awp() {
   resetPositionLeft();
 
   // driveTo(20, 1000, false, 12);
-  moveToPoint(x_pos - 20, y_pos + 1, 1, 1000, false, 12, false, 4);
+  moveToPoint(x_pos - 10, y_pos + 1, 1, 1000, false, 12, false, 4);
   driveChassis(4,4);
   matchloadUntilOppositeColor(2000, 200);
   resetPositionFront();
@@ -251,7 +193,7 @@ void low_awp() {
   resetPositionFront();
   resetPositionLeft();
 
-  turnToPoint(0, 0, 1, 500);
+  smooth_turn(45, 700, 12);
 
   colorSortEnabled = false;
   vex::task outtakeTask([] {
@@ -260,7 +202,7 @@ void low_awp() {
     while (true) {
       if (color_sort_optical.isNearObject() && getSeenBlockColor(color_sort_optical) == selected_color) break;
       if (color_sort_distance.isObjectDetected()) distanceSeen = true;
-      outtake(distanceSeen ? 8 : 10, false);
+      outtake(distanceSeen ? 6 : 8, false);
 
       vex::wait(5, msec);
     }
@@ -268,7 +210,7 @@ void low_awp() {
     return 0;
   });
   
-  boomerang(-11, 0, 1, 45, 0.6, 1400, true, 12, false);
+  boomerang(-12.5, 0, 1, 45, 0.6, 1400, true, 12, false);
   matchloader.set(true);
 
   outtakeTask.stop();

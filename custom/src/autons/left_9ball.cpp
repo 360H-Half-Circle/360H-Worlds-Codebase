@@ -53,6 +53,14 @@ void adaptive9HoodLeft(int state) {
   resetPositionRight();
 
   // GOAL5
+  vex::task([] {
+    matchloader.set(false);
+    vex::wait(300, msec);
+    outtake(3);
+    vex::wait(150, msec);
+    storeIntake();
+    return 0;
+  });
   moveToPoint(-28, 48, -1, 1000, true, 11);
   // boomerang(-28, 49, -1, 275, 0.1, 1000, true, 11);
 

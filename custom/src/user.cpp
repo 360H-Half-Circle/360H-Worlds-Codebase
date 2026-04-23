@@ -239,13 +239,17 @@ void autoSelector() {
 }
 
 void runAutonomous() {
+  std::cout << "AUTON: " << vex::timer::system() << std::endl;
   buttonPress->interrupt();
 
-  activeOpticals();
+  vex::task([] {
+    activeOpticals();
+    return 0;
+  });
   auto_started = true;
 
   selected_color = BLUE;
-  low_awp();
+  auton();
   return;
   
   switch (selected_auton) {
@@ -402,7 +406,7 @@ void runDriver() {
       if(SKILLS){
           outtake_skills();
       } else{
-          outtake(10);
+          outtake(8);
       }
   } else{
       stopIntake();
@@ -487,7 +491,7 @@ void runPreAutonomous() {
     wait(10, msec);
   }
 
-  // activeOpticals();
+  activeOpticals();
   autoSelector();
 
   odom = nullptr;
