@@ -99,16 +99,14 @@ void adaptiveSevenRight(int state) {
   swing(9, -1, 700, true);
   smooth_turn(9, 700, 12);
 
-  vex::wait(10000, msec);
-
   resetPositionLeft();
   resetPositionBack();
 
   // smooth_turn(140, 1000, 12);
-  moveToPoint(-15, -22, -1, 1000, true);
+  moveToPoint(-22, -22, 1, 1000, true);
 
   smooth_turn(45, 500, 12);
-  boomerang(-5, -5, 1, 45, 0.6, 1400, true, 12, false);
+  boomerang(-3, -7, 1, 45, 0.6, 1400, true, 12, false);
 
   matchloader.set(true);
 

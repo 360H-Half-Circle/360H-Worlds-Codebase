@@ -28,7 +28,11 @@ std::string autonNames[] = {
   "RR 9Hood", // 12
   "BR 9Hood", // 13
   "Red LSWP", // 14
-  "Blue LSWP" // 15
+  "Blue LSWP", // 15
+  "Blue 4Right", // 16
+  "Red 4Right", // 17
+  "Blue 7Hood", // 18
+  "Red 7Hood" // 19
 };
 
 int selected_auton = 4;
@@ -125,7 +129,17 @@ void redRightAutos() {
     selectAuton(12);
   });
 
-  pages.push_back({home, r9split, r9adapt, r9hood});
+  Button fourWing(10 + 120*3, 20, 100, 50, "R 4Wing", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(17);
+  });
+
+  Button sevenHood(10, 20 + 70, 100, 50, "R 7Hood", vex::color(255, 0, 0), [] {
+    selected_color = RED;
+    selectAuton(19);
+  });
+
+  pages.push_back({home, r9split, r9adapt, r9hood, fourWing, sevenHood});
 }
 
 void blueRightAutos() {
@@ -144,7 +158,18 @@ void blueRightAutos() {
     selectAuton(13);
   });
 
-  pages.push_back({home, b9split, b9adapt, b9hood});
+  Button fourWing(10 + 120*3, 20, 100, 50, "B 4Wing", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(16);
+  });
+
+  Button sevenHood(10, 20 + 70, 100, 50, "B 7Hood", vex::color(0, 0, 255), [] {
+    selected_color = BLUE;
+    selectAuton(18);
+  });
+
+
+  pages.push_back({home, b9split, b9adapt, b9hood, fourWing, sevenHood});
 }
 
 void redLeftAutos() {
@@ -249,7 +274,7 @@ void runAutonomous() {
   auto_started = true;
 
   selected_color = BLUE;
-  adaptiveSevenRight(NINE_SPLIT);
+  adaptiveSevenRight(NINE_ADAPT);
   return;
   
   switch (selected_auton) {
@@ -316,6 +341,22 @@ void runAutonomous() {
     // BLUE LOW SWP
     case 15:
       low_awp();
+      break;
+    // BLUE 4RIGHT
+    case 16:
+      right4();
+      break;
+    // RED 4RIGHT
+    case 17:
+      right4();
+      break;
+    // BLUE 7HOOD
+    case 18:
+      adaptiveSevenRight(NINE_HOOD);
+      break;
+    // RED 7HOOD
+    case 19:
+      adaptiveSevenRight(NINE_HOOD);
       break;
   }
 }
