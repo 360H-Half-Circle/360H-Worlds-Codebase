@@ -18,5 +18,6 @@ void nineRightSplit();
 void nineRightAdapt();
 
 void adaptiveSevenRight(int state = NINE_ADAPT);
+void adaptiveSevenRightTwoLessBalls(int state = NINE_ADAPT);
 
 void auton();

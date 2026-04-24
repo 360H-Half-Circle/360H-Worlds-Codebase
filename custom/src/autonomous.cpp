@@ -45,7 +45,7 @@ void adaptiveSevenRight(int state) {
   resetPositionLeft();
 
   // GOAL5
-  // colorSortEnabled = false;
+  colorSortEnabled = false;
   moveToPoint(-28, -49, -1, 1000, true, 11);
 
   driveChassis(-6,-6);
@@ -113,6 +113,96 @@ void adaptiveSevenRight(int state) {
   driveChassis(2, 2);
   outtake(5);
   vex::wait(1000,msec);
+}
+
+void adaptiveSevenRightTwoLessBalls(int state) {
+  inertial_sensor.setRotation(getInertialHeading()  + 90, deg);
+  resetPositionBack();
+  resetPositionRight();
+  wing.set(true);
+  
+  storeIntake();
+
+  moveToPoint(-22, -27.5,1,1000,false,12,false, 8, 1);
+
+  // smooth_turn(230, 800, 12);
+  vex::task([]{
+    vex::wait(600, msec);
+    matchloader.set(true);
+    return 0;
+  });
+  moveToPoint(-60, -50, 1, 2000, false, 12, false, 4);
+  moveToPoint(-70, -50.5, 1, 500, true, 5);
+
+  driveChassis(2, 10);
+  resetPositionFront();
+  resetPositionLeft();
+
+  matchloadUntilOppositeColor(750, 100);
+
+  resetPositionFront();
+  resetPositionLeft();
+
+  // GOAL5
+  colorSortEnabled = false;
+  moveToPoint(-28, -49, -1, 1000, true, 11);
+
+  driveChassis(-6,-6);
+  bool scored = scoreUntilFinished(2000, false);
+  // vex::wait(1000, msec);
+  stopChassis(vex::coast);
+
+  vex::wait(100, msec);
+  stopIntake();
+
+  hood.set(false);
+  left_chassis.setStopping(vex::brake);
+  right_chassis.setStopping(vex::brake);
+
+  if (state != NINE_SPLIT && (state == NINE_HOOD || (state == NINE_ADAPT && scored))) {
+    hood.set(false);
+    left_chassis.setStopping(vex::brake);
+    right_chassis.setStopping(vex::brake);
+    return;
+  } 
+
+  matchloader.set(false);
+
+  stopIntake();
+  resetPositionFront();
+  resetPositionLeft();
+
+  moveToPoint(-47, -47, 1, 1000, true);
+  smooth_turn(270, 500, 12);
+  resetPositionFront();
+  resetPositionLeft();
+
+  smooth_turn(45, 700, 12);
+
+  colorSortEnabled = false;
+  vex::task outtakeTask([] {
+    vex::wait(500, msec);
+    bool distanceSeen = false;
+    while (true) {
+      if (color_sort_optical.isNearObject() && getSeenBlockColor(color_sort_optical) == selected_color) break;
+      if (color_sort_distance.isObjectDetected()) distanceSeen = true;
+      outtake(distanceSeen ? 6 : 8, false);
+
+      vex::wait(5, msec);
+    }
+    stopIntake();
+    return 0;
+  });
+  
+  boomerang(-12.5, 0, 1, 45, 0.6, 1400, true, 12, false);
+  matchloader.set(true);
+
+  outtakeTask.stop();
+  driveChassis(2, 2);
+  outtake(5);
+  vex::wait(1000,msec);
+
+  colorSortEnabled = true;
 }
 
 void auton(){

@@ -274,7 +274,7 @@ void runAutonomous() {
   auto_started = true;
 
   selected_color = BLUE;
-  adaptiveSevenRight(NINE_ADAPT);
+  adaptiveSevenRightTwoLessBalls(NINE_ADAPT);
   return;
   
   switch (selected_auton) {
