@@ -128,7 +128,7 @@ void matchloadUntilOppositeColor(int max_time, int min_time) {
 
     while (vex::timer::system() - startTime < max_time) {
         vex::wait(5, msec);
-        if (front_sensor.objectDistance(vex::mm) < 370) driveChassis(6, 6);
+        // if (front_sensor.objectDistance(vex::mm) < 370) driveChassis(6, 6);
 
         int seenColor = getSeenBlockColor(matchloader_optical);
 
@@ -152,7 +152,7 @@ void matchloadUntilOppositeColor(int max_time, int min_time) {
     }
 }
 
-bool scoreUntilFinished(int max_time) {
+bool scoreUntilFinished(int max_time, bool stop) {
     int startTime = vex::timer::system();
     scoreLongGoal();
 
@@ -172,7 +172,7 @@ bool scoreUntilFinished(int max_time) {
         }
     }
 
-    stopIntake();
+    if (stop) stopIntake();
     return scored;
 }
 
@@ -232,6 +232,8 @@ void colorSortTask() {
 
         float timeSinceLastBlue = vex::timer::system() - lastBlueTime;
         float timeSinceLastRed = vex::timer::system() - lastRedTime;
+
+        if (color_sort_optical.isNearObject()) std::cout << (getSeenBlockColor() == RED ? "red" : "blue") << std::endl;
 
         if (selected_color == BLUE) {
             sort = getSeenBlockColor() == RED && color_sort_optical.isNearObject();

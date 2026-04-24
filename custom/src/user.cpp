@@ -249,7 +249,7 @@ void runAutonomous() {
   auto_started = true;
 
   selected_color = BLUE;
-  auton();
+  adaptiveSevenRight(NINE_SPLIT);
   return;
   
   switch (selected_auton) {
@@ -406,7 +406,7 @@ void runDriver() {
       if(SKILLS){
           outtake_skills();
       } else{
-          outtake(8);
+          outtake(7);
       }
   } else{
       stopIntake();

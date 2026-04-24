@@ -16,4 +16,7 @@ void adaptive9HoodRight(int state = NINE_ADAPT);
 void nineRightHood();
 void nineRightSplit();
 void nineRightAdapt();
+
+void adaptiveSevenRight(int state = NINE_ADAPT);
+
 void auton();

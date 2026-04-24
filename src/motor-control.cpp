@@ -1299,13 +1299,14 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
  * - max_output: Maximum voltage output to motors.
  * - overturn: If true, allows overturning for sharp turns.
  */
-void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit, double max_output, bool overturn, double exittolerance) {
+void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit, double max_output, bool overturn, double exitrange, double exittolerance) {
   stopChassis(vex::brakeType::coast); // Stop chassis before moving
   is_turning = true;                  // Set turning state
   double threshold = 0.8;
   int add = dir > 0 ? 0 : 180;
   double max_slew_fwd = dir > 0 ? max_slew_accel_fwd : max_slew_decel_rev;
   double max_slew_rev = dir > 0 ? max_slew_decel_fwd : max_slew_accel_rev;
+  double exitdistance = sqrt(pow(x-x_pos, 2) + pow(y-y_pos, 2));
   bool min_speed = false;
   if(!exit) {
     // Adjust slew rates and min speed for chaining
@@ -1369,6 +1370,10 @@ void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit,
       break;
     }
     prev_perpendicular_line = perpendicular_line;
+    exitdistance = sqrt(pow(x-x_pos, 2) + pow(y-y_pos, 2));
+    if (exitdistance < exitrange) {
+      break;
+    }
 
     double abc = 8;
     if (exittolerance > 5) abc = 15;
@@ -1547,13 +1552,14 @@ void moveToPointChain(double x, double y, int dir, double exit_dist, double time
  * - max_output: Maximum voltage output to motors.
  * - overturn: If true, allows overturning for sharp turns.
  */
-void boomerang(double x, double y, int dir, double a, double dlead, double time_limit_msec, bool exit, double max_output, bool overturn) {
+void boomerang(double x, double y, int dir, double a, double dlead, double time_limit_msec, bool exit, double max_output, bool overturn, double exitrange) {
   stopChassis(vex::brakeType::coast); // Stop chassis before moving
   is_turning = true;                  // Set turning state
   double threshold = 0.5;
   int add = dir > 0 ? 0 : 180;
   double max_slew_fwd = dir > 0 ? max_slew_accel_fwd : max_slew_decel_rev;
   double max_slew_rev = dir > 0 ? max_slew_decel_fwd : max_slew_accel_rev;
+  double exitdistance = sqrt(pow(x-x_pos, 2) + pow(y-y_pos, 2));
   bool min_speed = false;
   if(!exit) {
     // Adjust slew rates and min speed for chaining
@@ -1613,6 +1619,11 @@ void boomerang(double x, double y, int dir, double a, double dlead, double time_
       break;
     }
     prev_perpendicular_line = perpendicular_line;
+
+    exitdistance = sqrt(pow(x-x_pos, 2) + pow(y-y_pos, 2));
+    if (exitdistance < exitrange) {
+      break;
+    }
 
     // Minimum Output Check
     if(min_speed) {

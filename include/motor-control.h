@@ -32,9 +32,9 @@ void trackXYOdomWheel();
 void trackXOdomWheel();
 void trackYOdomWheel();
 void turnToPoint(double x, double y, int dir, double time_limit_msec);
-void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit = true, double max_output = 12, bool overturn = false, double exittolerance = 1);
+void moveToPoint(double x, double y, int dir, double time_limit_msec, bool exit = true, double max_output = 12, bool overturn = false, double exitrange = 0, double exittolerance = 1);
 void moveToPointChain(double x, double y, int dir, double exit_dist, double time_limit_msec, double max_output = 12, bool overturn = false);
-void boomerang(double x, double y, int dir, double a, double dlead, double time_limit_msec, bool exit = true, double max_output = 12, bool overturn = false);
+void boomerang(double x, double y, int dir, double a, double dlead, double time_limit_msec, bool exit = true, double max_output = 12, bool overturn = false, double exitrange = 0);
 void driveToDist(double distance_mm, int dir, double time_limit_msec, bool exit = true, double max_output = 12);
 
 void reset_odom(double new_x, double new_y, double new_theta);
